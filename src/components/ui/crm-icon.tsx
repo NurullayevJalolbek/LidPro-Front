@@ -1,6 +1,9 @@
 import type { ReactNode } from "react";
 
 const icons = {
+  filter: <path d="M4 5h16l-6 7v5l-4 2v-7z" />,
+  close: <path d="m6 6 12 12M18 6 6 18" />,
+  plus: <path d="M12 5v14M5 12h14" />,
   home: <><path d="m3 10 9-7 9 7v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /><path d="M9 21v-7h6v7" /></>,
   leads: <><path d="M3 7h18M6 3v4m12-4v4" /><rect x="3" y="5" width="18" height="16" rx="3" /><circle cx="12" cy="12" r="2" /><path d="M8 18a4 4 0 0 1 8 0" /></>,
   students: <><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2m20 0v-2a4 4 0 0 0-3-3.9M17 3.1a4 4 0 0 1 0 7.8" /><circle cx="9" cy="7" r="4" /></>,

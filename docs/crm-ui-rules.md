@@ -14,7 +14,9 @@ Ushbu qoidalar mijozlar ishlatadigan CRM interfeysining vizual uslubi va layout 
 
 ## 3. Header va boshqaruv bloklari
 - Yuqori `Header` panelida: chapda brend ikonkasi va sahifa nomi (masalan, *Boshqaruv paneli*), o‘ngda til almashtirgich (`UZ`), bildirishnoma belgisi, dark/light tema tugmasi va foydalanuvchi avatari.
-- Filtrlash bloklari (masalan, *Sanadan*, *Sanagacha*, *Qo‘llash*, *Barcha davr*, *Yangilash* tugmalari) kartochka ichida tartibli joylashsin.
+- Tez-tez ishlatiladigan menyular asosiy sidebar’da turadi. O‘quv markazi, filiallar, foydalanuvchilar va rollar bitta **Sozlamalar** bo‘limining ichki menyusiga joylanadi.
+- Filtr qo‘llanadigan ro‘yxat sarlavhasi yonida **Filtr** tugmasi bo‘ladi. Filtr paneli dastlab yopiq va tugma bosilganda o‘ngdan modal sifatida ochiladi. **Qo‘llash** tanlovlarni ishga tushiradi, **Tozalash** esa ro‘yxatni dastlabki holatga qaytaradi.
+- Ro‘yxatdagi yaratish va tahrirlash formalarini tegishli amal bosilganda o‘ng panelda ko‘rsat. Bitta yozuvni tahrirlaydigan sozlamalar sahifasi, masalan markaz profili, formani sahifaning o‘zida ko‘rsatishi mumkin.
 
 ## 4. Arxitektura mosligi
 - Layout, Sidebar va Header komponentlarini `/Users/jalolbeknurullayev/lidpro-front/docs/architecture.md` ga muvofiq `src/components/layouts/` va `src/features/<modul>/components/` ichiga joylashtir.

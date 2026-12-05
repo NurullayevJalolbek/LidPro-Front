@@ -1,11 +1,11 @@
 "use client";
 
-import { useEffect, useId, useRef, type ReactNode } from "react";
+import { useId, type ReactNode } from "react";
 import type { ManagementMutation } from "../schemas/management";
 import { useManagementSave } from "../hooks/use-management";
 import type { Failure } from "../types";
 
-import { buttonClass } from "./styles";
+import { primaryButtonClass } from "./styles";
 const inputClass = "crm-input mt-1.5 w-full rounded-xl px-3 py-2.5 text-sm";
 
 export function FailureNotice({ failure }: { failure: Failure }) {
@@ -68,15 +68,10 @@ export function ManagementForm({ center, collect, children, onSaved }: {
   center: number; collect: (form: FormData) => ManagementMutation;
   children: (failure: Failure | null) => ReactNode; onSaved?: () => void;
 }) {
-  const form = useRef<HTMLFormElement>(null);
-  const focusOnOpen = onSaved !== undefined;
-  useEffect(() => {
-    if (focusOnOpen) form.current?.focus();
-  }, [focusOnOpen]);
   const save = useManagementSave(center);
   const failure = save.data?.ok === false ? save.data : null;
   return (
-    <form ref={form} tabIndex={-1} className="grid gap-3" method="post" onSubmit={(event) => {
+    <form className="grid gap-3" method="post" onSubmit={(event) => {
       event.preventDefault();
       if (save.isPending) return;
       save.mutate(collect(new FormData(event.currentTarget)), {
@@ -87,7 +82,7 @@ export function ManagementForm({ center, collect, children, onSaved }: {
       {save.isError && <p role="alert" className="crm-error-text text-sm">So‘rovni yuborib bo‘lmadi. Qayta urinib ko‘ring.</p>}
       {children(failure)}
       <div className="flex flex-wrap items-center gap-3">
-        <button className={buttonClass} type="submit" disabled={save.isPending}>{save.isPending ? "Saqlanmoqda…" : "Saqlash"}</button>
+        <button className={primaryButtonClass} type="submit" disabled={save.isPending}>{save.isPending ? "Saqlanmoqda…" : "Saqlash"}</button>
         {save.data?.ok && <p className="crm-muted text-sm" role="status">Saqlandi.</p>}
       </div>
     </form>

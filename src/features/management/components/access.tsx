@@ -1,68 +1,110 @@
 "use client";
 
 import { useState } from "react";
+import { CrmIcon } from "@/components/ui/crm-icon";
 import { permissionLabels, type CenterPermission } from "@/constants/enums";
 import { useManagement } from "../hooks/use-management";
 import type { ManagementMutation } from "../schemas/management";
 import type { AccessDirectory } from "../types";
 import { Choices, FailureNotice, ManagementForm, TextField, value } from "./form-controls";
-import { buttonClass } from "./styles";
+import { ListFilter, matchesSearch, matchesStatus, statusFilter, type Filters } from "./list-filter";
+import { SidePanel } from "./side-panel";
+import { buttonClass, primaryButtonClass } from "./styles";
 
 type Editor =
   | { mode: "createMember" | "attachMember" | "createRole" }
   | { mode: "updateMember" | "updateRole"; id: number };
 
-export function Access({ center, initial }: { center: number; initial: AccessDirectory }) {
+export function Access({ center, initial, view }: {
+  center: number; initial: AccessDirectory; view: "users" | "roles";
+}) {
   const [editor, setEditor] = useState<Editor | null>(null);
+  const [filters, setFilters] = useState<Filters>({});
   const query = useManagement(center, "access", { ok: true, data: initial });
   if (query.data?.ok === false) return <FailureNotice failure={query.data} />;
   const directory = query.data?.data ?? initial;
   const rolesById = new Map(directory.roles.map((role) => [role.id, role.name]));
+  const isUsers = view === "users";
+  const members = [directory.owner, ...directory.members].filter((member) => {
+    const owner = member.id === directory.owner.id;
+    return matchesSearch(filters.search, member.name, member.login, member.phone)
+      && matchesStatus(member.is_active, filters.status)
+      && (!filters.role || (filters.role === "owner" ? owner : member.role_ids.includes(Number(filters.role))))
+      && (!filters.branch || owner || member.branch_ids.includes(Number(filters.branch)));
+  });
+  const roles = directory.roles.filter((role) =>
+    matchesSearch(filters.search, role.name)
+    && (!filters.permission || role.permissions.some((permission) => permission === filters.permission)));
+
+  const fields = isUsers ? [
+    statusFilter,
+    { name: "role", label: "Rol", options: [
+      { value: "owner", label: "Markaz egasi" },
+      ...directory.roles.map(({ id, name }) => ({ value: String(id), label: name })),
+    ] },
+    { name: "branch", label: "Filial", options: directory.branches.map(({ id, name }) => ({ value: String(id), label: name })) },
+  ] : [{
+    name: "permission", label: "Ruxsat",
+    options: directory.permissions.map((permission) => ({ value: permission, label: permissionLabels[permission] })),
+  }];
 
   return (
     <>
-      <section className="crm-panel crm-insight">
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-lg font-semibold">Foydalanuvchilar</h2>
+      <section className="crm-panel crm-settings-table">
+        <div className="crm-settings-toolbar">
+          <div className="flex flex-wrap items-center gap-3">
+            <h2 className="text-xl font-bold tracking-tight">{isUsers ? "Foydalanuvchilar" : "Rollar va ruxsatlar"}</h2>
+            <ListFilter value={filters} onChange={setFilters} fields={fields}
+              placeholder={isUsers ? "Ism, login yoki telefon" : "Rol nomi"} />
+          </div>
           <div className="flex flex-wrap gap-2">
-            <button type="button" className={buttonClass} onClick={() => setEditor({ mode: "createMember" })}>Yangi foydalanuvchi</button>
-            <button type="button" className={buttonClass} onClick={() => setEditor({ mode: "attachMember" })}>Mavjudini biriktirish</button>
+            {isUsers && <button type="button" className={buttonClass} onClick={() => setEditor({ mode: "attachMember" })}>Mavjudini biriktirish</button>}
+            <button type="button" className={primaryButtonClass} onClick={() => setEditor({ mode: isUsers ? "createMember" : "createRole" })}>
+              <CrmIcon name="plus" className="size-4" /> {isUsers ? "Yangi foydalanuvchi" : "Rol yaratish"}
+            </button>
           </div>
         </div>
-        <ul className="crm-record-list">
-          <li>
-            <div><p className="font-semibold">{directory.owner.name}</p><p className="crm-muted text-sm">{directory.owner.login}</p></div>
-            <span className="crm-muted text-xs">Markaz egasi</span>
-          </li>
-          {directory.members.map((member) => (
-            <li key={member.id}>
-              <div className="min-w-0">
-                <p className="font-semibold">{member.name}</p>
-                <p className="crm-muted text-sm">{[member.login, ...member.role_ids.map((id) => rolesById.get(id))].filter(Boolean).join(" · ")}</p>
-              </div>
-              <span className="crm-muted text-xs">{member.branch_ids.length} ta filial</span>
-              <button type="button" className={buttonClass} onClick={() => setEditor({ mode: "updateMember", id: member.id })}>Ruxsatlarni sozlash</button>
-            </li>
-          ))}
-        </ul>
-      </section>
-      <section className="crm-panel crm-insight">
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-lg font-semibold">Rollar va ruxsatlar</h2>
-          <button type="button" className={buttonClass} onClick={() => setEditor({ mode: "createRole" })}>Rol yaratish</button>
+
+        <div className="crm-settings-records">
+          {isUsers ? (
+            <>
+              {members.length === 0 && <p className="crm-muted py-3 text-sm">Filtrga mos foydalanuvchi topilmadi.</p>}
+              <ul className="crm-record-list">
+                {members.map((member) => {
+                  const owner = member.id === directory.owner.id;
+                  const detail = owner ? [member.login] : [member.login, ...member.role_ids.map((id) => rolesById.get(id))];
+                  return (
+                    <li key={member.id}>
+                      <div className="min-w-0">
+                        <p className="font-semibold">{member.name}</p>
+                        <p className="crm-muted mt-1 text-sm">{detail.filter(Boolean).join(" · ")}</p>
+                      </div>
+                      <span className="crm-muted text-xs">{owner ? "Markaz egasi" : `${member.branch_ids.length} ta filial`}</span>
+                      {!owner && <button type="button" className={buttonClass} onClick={() => setEditor({ mode: "updateMember", id: member.id })}>
+                        Ruxsatlarni sozlash
+                      </button>}
+                    </li>
+                  );
+                })}
+              </ul>
+            </>
+          ) : (
+            <>
+              {roles.length === 0 && <p className="crm-muted py-3 text-sm">{directory.roles.length ? "Filtrga mos rol topilmadi." : "Bu markazda hali rol yaratilmagan."}</p>}
+              <ul className="crm-record-list">
+                {roles.map((role) => (
+                  <li key={role.id}>
+                    <div className="min-w-0">
+                      <p className="font-semibold">{role.name}</p>
+                      <p className="crm-muted mt-1 text-sm">{role.permissions.map((permission) => permissionLabels[permission]).join(" · ") || "Ruxsat berilmagan"}</p>
+                    </div>
+                    <button type="button" className={buttonClass} onClick={() => setEditor({ mode: "updateRole", id: role.id })}>Tahrirlash</button>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
         </div>
-        {directory.roles.length === 0 && <p className="crm-muted text-sm">Bu markazda hali rol yaratilmagan.</p>}
-        <ul className="crm-record-list">
-          {directory.roles.map((role) => (
-            <li key={role.id}>
-              <div className="min-w-0">
-                <p className="font-semibold">{role.name}</p>
-                <p className="crm-muted text-sm">{role.permissions.map((permission) => permissionLabels[permission]).join(" · ") || "Ruxsat berilmagan"}</p>
-              </div>
-              <button type="button" className={buttonClass} onClick={() => setEditor({ mode: "updateRole", id: role.id })}>Tahrirlash</button>
-            </li>
-          ))}
-        </ul>
       </section>
       {editor && <AccessEditor key={editor.mode + ("id" in editor ? editor.id : "")} center={center} editor={editor} directory={directory} onClose={() => setEditor(null)} />}
     </>
@@ -99,11 +141,7 @@ function AccessEditor({ center, editor, directory, onClose }: { center: number; 
   }
 
   return (
-    <section className="crm-panel crm-insight">
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-lg font-semibold">{titles[editor.mode]}</h2>
-        <button type="button" className={buttonClass} onClick={onClose}>Bekor qilish</button>
-      </div>
+    <SidePanel title={titles[editor.mode]} onClose={onClose}>
       <ManagementForm center={center} collect={collect} onSaved={onClose}>
         {(failure) => (
           <>
@@ -118,7 +156,7 @@ function AccessEditor({ center, editor, directory, onClose }: { center: number; 
             )}
             {editor.mode === "attachMember" && <TextField name="login" label="Mavjud foydalanuvchi logini" failure={failure} required />}
             {member && <p className="crm-muted text-sm">{member.name} · {member.login}</p>}
-            <div className="grid gap-3 lg:grid-cols-3">
+            <div className="grid gap-3">
               {!isRole && <Choices name="role_ids" label="Rollar" options={directory.roles.map(({ id, name }) => ({ value: id, label: name }))} selected={member?.role_ids ?? []} failure={failure} />}
               {!isRole && <Choices name="branch_ids" label="Filiallar" options={directory.branches.map(({ id, name }) => ({ value: id, label: name }))} selected={member?.branch_ids ?? []} failure={failure} />}
               <Choices name="permissions" label={isRole ? "Rol ruxsatlari" : "Shaxsiy ruxsatlar"} options={directory.permissions.map((permission) => ({ value: permission, label: permissionLabels[permission] }))} selected={role?.permissions ?? member?.permissions ?? []} failure={failure} />
@@ -126,6 +164,6 @@ function AccessEditor({ center, editor, directory, onClose }: { center: number; 
           </>
         )}
       </ManagementForm>
-    </section>
+    </SidePanel>
   );
 }

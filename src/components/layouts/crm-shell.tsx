@@ -19,10 +19,9 @@ const modules = [
   { label: "Davomat", icon: "calendar" },
   { label: "To‘lovlar", icon: "payments" },
   { label: "Hisobotlar", icon: "chart" },
-  { label: "Filiallar", icon: "building", href: routes.branches, permission: CenterPermission.ViewBranches },
-  { label: "Foydalanuvchilar va rollar", icon: "team", href: routes.users, permission: CenterPermission.ManageAccess },
-  { label: "Markaz sozlamalari", icon: "settings", href: routes.centerSettings, permission: CenterPermission.ViewCenter },
-] satisfies { label: string; icon: CrmIconName; href?: string; permission?: CenterPermission }[];
+] satisfies { label: string; icon: CrmIconName }[];
+
+const settingsPermissions = [CenterPermission.ViewCenter, CenterPermission.ViewBranches, CenterPermission.ManageAccess];
 
 export async function CrmShell({
   user, children, title = "Bosh sahifa", activePath = routes.home, centers = [],
@@ -46,20 +45,19 @@ export async function CrmShell({
                   <CrmIcon name="home" />
                 </Link>
               </li>
-              {modules.map(({ label, icon, href, permission }) => {
-                const allowed = href && permission && centers.some((center) => center.permissions.includes(permission));
-                return (
-                  <li key={label}>
-                    {allowed ? (
-                      <Link href={href} className="crm-nav-icon" aria-label={label} title={label} aria-current={activePath === href ? "page" : undefined}>
-                        <CrmIcon name={icon} />
-                      </Link>
-                    ) : (
-                      <span className="crm-nav-icon" role="img" aria-label={label} title={label}><CrmIcon name={icon} /></span>
-                    )}
-                  </li>
-                );
-              })}
+              {modules.map(({ label, icon }) => (
+                <li key={label}>
+                  <span className="crm-nav-icon" role="img" aria-label={label} title={label}><CrmIcon name={icon} /></span>
+                </li>
+              ))}
+              {centers.some(({ permissions }) => settingsPermissions.some((permission) => permissions.includes(permission))) && (
+                <li>
+                  <Link href={routes.settings} className="crm-nav-icon" aria-label="Sozlamalar" title="Sozlamalar"
+                    aria-current={activePath.startsWith(routes.settings) ? "page" : undefined}>
+                    <CrmIcon name="settings" />
+                  </Link>
+                </li>
+              )}
             </ul>
           </nav>
         </aside>

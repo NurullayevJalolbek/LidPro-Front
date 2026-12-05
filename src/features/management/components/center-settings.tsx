@@ -11,11 +11,12 @@ export function CenterSettings({ initial, canEdit, isOwner }: { initial: Center;
   const center = result?.data ?? initial;
 
   return (
-    <section className="crm-panel crm-insight grid gap-4">
-      <div>
-        <h2 className="text-lg font-semibold">Markaz ma’lumotlari</h2>
-        <p className="crm-muted mt-1 text-sm">{center.is_active ? "Faol markaz" : "Nofaol markaz"}</p>
+    <section className="crm-panel crm-settings-table">
+      <div className="crm-settings-toolbar">
+        <h2 className="text-xl font-bold tracking-tight">O‘quv markazi</h2>
+        <span className="crm-status" data-active={center.is_active}>{center.is_active ? "Faol" : "Nofaol"}</span>
       </div>
+      <div className="crm-settings-records">
       {canEdit ? (
         <ManagementForm center={center.id} collect={(form) => ({
           operation: "updateCenter",
@@ -38,6 +39,7 @@ export function CenterSettings({ initial, canEdit, isOwner }: { initial: Center;
           <div><dt className="crm-muted">Telefon</dt><dd className="mt-1 font-semibold">{center.phone ?? "—"}</dd></div>
         </dl>
       )}
+      </div>
     </section>
   );
 }

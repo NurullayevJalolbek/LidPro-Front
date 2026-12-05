@@ -1,6 +1,8 @@
-import { ManagementPage } from "@/features/management/components/management-page";
+import { redirect } from "next/navigation";
+import { routes } from "@/constants/routes";
 
-export default async function Page({ searchParams }: { searchParams: Promise<{ center?: string | string[] }> }) {
+export default async function LegacyPage({ searchParams }: { searchParams: Promise<{ center?: string | string[] }> }) {
   const { center } = await searchParams;
-  return <ManagementPage section="access" selected={Array.isArray(center) ? center[0] : center} />;
+  const selected = Array.isArray(center) ? center[0] : center;
+  redirect(selected ? `${routes.users}?center=${encodeURIComponent(selected)}` : routes.users);
 }
