@@ -1,0 +1,9 @@
+@import "tailwindcss";
+
+@theme {
+  --color-brand-navy: #0a1235;
+  --color-brand-panel: #121e41;
+  --color-brand-border: #334267;
+  --color-brand-muted: #b1bcdc;
+  --color-brand-focus: #9daaff;
+}
