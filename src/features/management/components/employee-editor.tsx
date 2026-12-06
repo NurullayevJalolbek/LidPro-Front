@@ -5,13 +5,14 @@ import { permissionLabels, type CenterPermission } from "@/constants/enums";
 import type { ManagementMutation } from "../schemas/management";
 import type { AccessDirectory } from "../types";
 import { Choices, fieldMessage, ManagementForm, TextField, ToggleField, value } from "./form-controls";
+import { EmployeeSelection } from "./employee-selection";
 import { SidePanel } from "./side-panel";
 import { buttonClass } from "./styles";
 
 export type EmployeeEdit = { mode: "createMember" | "attachMember" } | { mode: "updateMember"; id: number };
 
 const titles: Record<EmployeeEdit["mode"], string> = {
-  createMember: "Yangi xodim",
+  createMember: "Yangi xodim qo‘shish",
   attachMember: "Mavjud xodimni biriktirish",
   updateMember: "Xodimni tahrirlash",
 };
@@ -119,9 +120,9 @@ export function EmployeeEditor({ center, editor, directory, onClose }: {
                   <div className="flex flex-wrap items-center gap-3">
                     <EmployeeAvatar name={member?.name ?? "Xodim"} source={avatarPreview} />
                     <label className="min-w-0 text-sm">
-                      Profil rasmi
+                      <span className="block">Profil rasmi</span>
                       <input aria-describedby="employee-photo-message" type="file" accept="image/png,image/jpeg,image/webp" disabled={processingPhoto}
-                        className="mt-1 block w-full max-w-xs text-xs"
+                        className="crm-employee-file mt-1 block w-full max-w-xs text-xs"
                         onChange={(event) => {
                           const file = event.currentTarget.files?.[0];
                           event.currentTarget.value = "";
@@ -136,7 +137,7 @@ export function EmployeeEditor({ center, editor, directory, onClose }: {
                   <p id="employee-photo-message" className={photoError || fieldMessage(failure, "avatar") ? "crm-error-text text-xs" : "crm-muted text-xs"} aria-live="polite">
                     {processingPhoto ? "Rasm tayyorlanmoqda…" : photoError || fieldMessage(failure, "avatar") || "PNG, JPEG yoki WebP · 10 MB gacha"}
                   </p>
-                  <TextField name="name" label="Ism va familiya" value={member?.name} failure={failure} required />
+                  <TextField name="name" label="Xodimning F.I.Sh." value={member?.name} failure={failure} required />
                   <div className="grid gap-3 sm:grid-cols-2">
                     <TextField name="phone" label="Telefon" type="tel" value={member?.phone} failure={failure} />
                     <TextField name="position" label="Lavozim" value={member?.position ?? "Xodim"} failure={failure} required />
@@ -153,6 +154,9 @@ export function EmployeeEditor({ center, editor, directory, onClose }: {
               </fieldset>
             )}
 
+            <EmployeeSelection name="company_ids" label="Kompaniyalar" options={directory.companies.map(({ id, name, is_active }) => ({ id, name: is_active ? name : name + " (nofaol)" }))} initial={member?.company_ids ?? []} failure={failure} />
+            <EmployeeSelection name="role_ids" label="Rollar" options={directory.roles} initial={member?.role_ids ?? []} failure={failure} />
+
             {(attaching || editableCredentials) && (
               <fieldset className="crm-fieldset grid min-w-0 gap-3 rounded-xl p-3">
                 <legend className="px-1 text-sm font-semibold">Kirish ma’lumotlari</legend>
@@ -162,8 +166,6 @@ export function EmployeeEditor({ center, editor, directory, onClose }: {
             )}
             {member && !editableCredentials && <p className="crm-muted break-words text-sm">Login · {member.login}</p>}
 
-            <Choices name="company_ids" label="Kompaniyalar" options={directory.companies.map(({ id, name, is_active }) => ({ value: id, label: is_active ? name : name + " (nofaol)" }))} selected={member?.company_ids ?? []} failure={failure} />
-            <Choices name="role_ids" label="Rollar" options={directory.roles.map(({ id, name }) => ({ value: id, label: name }))} selected={member?.role_ids ?? []} failure={failure} />
             <Choices name="branch_ids" label="Filiallar" options={directory.branches.map(({ id, name }) => ({ value: id, label: name }))} selected={member?.branch_ids ?? []} failure={failure} />
             <details open={member?.permissions.length ? true : undefined}>
               <summary className="mb-2 cursor-pointer text-sm font-semibold">Shaxsiy ruxsatlar</summary>

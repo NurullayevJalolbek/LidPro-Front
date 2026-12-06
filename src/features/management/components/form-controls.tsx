@@ -1,5 +1,6 @@
 "use client";
 
+import { useNetworkStatus } from "@/features/network/components/network-status-provider";
 import { useId, type ReactNode } from "react";
 import type { ManagementMutation } from "../schemas/management";
 import { useManagementSave } from "../hooks/use-management";
@@ -69,11 +70,12 @@ export function ManagementForm({ center, collect, children, onSaved, blocked = f
   children: (failure: Failure | null) => ReactNode; onSaved?: () => void; blocked?: boolean;
 }) {
   const save = useManagementSave(center);
+  const offline = useNetworkStatus().status === "offline";
   const failure = save.data?.ok === false ? save.data : null;
   return (
     <form className="grid gap-3" method="post" onSubmit={(event) => {
       event.preventDefault();
-      if (save.isPending || blocked) return;
+      if (save.isPending || blocked || offline || !navigator.onLine) return;
       save.mutate(collect(new FormData(event.currentTarget)), {
         onSuccess(result) { if (result.ok) onSaved?.(); },
       });
@@ -82,7 +84,8 @@ export function ManagementForm({ center, collect, children, onSaved, blocked = f
       {save.isError && <p role="alert" className="crm-error-text text-sm">So‘rovni yuborib bo‘lmadi. Qayta urinib ko‘ring.</p>}
       {children(failure)}
       <div className="flex flex-wrap items-center gap-3">
-        <button className={primaryButtonClass} type="submit" disabled={save.isPending || blocked}>{save.isPending ? "Saqlanmoqda…" : "Saqlash"}</button>
+        <button className={primaryButtonClass} type="submit" disabled={save.isPending || blocked || offline}>{save.isPending ? "Saqlanmoqda…" : "Saqlash"}</button>
+        {offline && <p className="crm-muted text-sm" role="status">Aloqa tiklangach saqlashingiz mumkin.</p>}
         {save.data?.ok && <p className="crm-muted text-sm" role="status">Saqlandi.</p>}
       </div>
     </form>

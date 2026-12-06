@@ -1,6 +1,8 @@
 import type { ReactNode } from "react";
 
 const icons = {
+  refresh: <><path d="M20 7v5h-5M4 17v-5h5" /><path d="M5.7 8a7 7 0 0 1 11.5-2L20 9M4 15l2.8 3a7 7 0 0 0 11.5-2" /></>,
+  edit: <path d="m5 15 11-11 4 4L9 19l-5 1 1-5ZM14 6l4 4" />,
   filter: <path d="M4 5h16l-6 7v5l-4 2v-7z" />,
   close: <path d="m6 6 12 12M18 6 6 18" />,
   plus: <path d="M12 5v14M5 12h14" />,

@@ -238,3 +238,102 @@ html:has(.crm-drawer[open]) {
 @media (prefers-reduced-motion: reduce) {
   .crm-drawer[open] { animation: none; }
 }
+
+.crm-employee-table-scroll {
+  overflow-x: auto;
+  border: 1px solid var(--crm-border);
+  border-radius: 12px;
+}
+
+.crm-employee-table {
+  width: 100%;
+  min-width: 760px;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: .875rem;
+}
+
+.crm-employee-table :is(th, td) {
+  padding: 13px 12px;
+  border-bottom: 1px solid var(--crm-border);
+  vertical-align: middle;
+  overflow-wrap: anywhere;
+}
+
+.crm-employee-table thead {
+  background: color-mix(in srgb, var(--crm-hover) 65%, var(--crm-surface));
+  color: var(--crm-muted);
+  white-space: nowrap;
+}
+
+.crm-employee-table tbody tr:last-child > * { border-bottom: 0; }
+.crm-employee-table tbody tr:hover { background: var(--crm-hover); }
+.crm-employee-table tbody th { min-width: 155px; }
+.crm-employee-table :is(td:nth-child(4), td:nth-child(5)) { max-width: 240px; }
+
+.crm-employee-sort,
+.crm-employee-picker,
+.crm-employee-icon {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  cursor: pointer;
+}
+
+.crm-employee-sort:hover,
+.crm-employee-icon:hover { color: var(--crm-accent); }
+
+.crm-employee-icon {
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--crm-border);
+  border-radius: 9px;
+}
+
+.crm-employee-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 8px;
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--crm-accent) 13%, var(--crm-surface));
+  color: var(--crm-accent);
+  font-size: .75rem;
+  font-weight: 650;
+}
+
+button.crm-employee-tag { cursor: pointer; }
+button.crm-employee-tag svg { flex-shrink: 0; }
+
+.crm-employee-picker {
+  width: 100%;
+  justify-content: space-between;
+  padding: 10px 12px;
+  font-size: .875rem;
+}
+
+.crm-employee-picker::-webkit-details-marker { display: none; }
+details[open] > .crm-employee-picker svg { transform: rotate(180deg); }
+
+.crm-employee-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: 7px;
+  cursor: pointer;
+  font-size: .875rem;
+}
+
+.crm-employee-option:hover { background: var(--crm-hover); }
+.crm-employee-option input { accent-color: var(--crm-accent-fill); }
+
+.crm-employee-file::file-selector-button {
+  margin-right: 9px;
+  padding: 7px 10px;
+  border: 1px solid var(--crm-border);
+  border-radius: 8px;
+  background: var(--crm-hover);
+  color: var(--crm-text);
+  cursor: pointer;
+}

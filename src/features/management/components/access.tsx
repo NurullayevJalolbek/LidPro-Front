@@ -8,7 +8,8 @@ import type { ManagementMutation } from "../schemas/management";
 import type { AccessDirectory } from "../types";
 import { Choices, FailureNotice, ManagementForm, TextField, value } from "./form-controls";
 import { ListFilter, matchesSearch, matchesStatus, statusFilter, type Filters } from "./list-filter";
-import { EmployeeAvatar, EmployeeEditor, type EmployeeEdit } from "./employee-editor";
+import { EmployeeEditor, type EmployeeEdit } from "./employee-editor";
+import { EmployeeTable } from "./employee-table";
 import { SidePanel } from "./side-panel";
 import { buttonClass, primaryButtonClass } from "./styles";
 
@@ -21,15 +22,17 @@ export function Access({ center, initial, view }: {
   const [editor, setEditor] = useState<Editor | null>(null);
   const [filters, setFilters] = useState<Filters>({});
   const query = useManagement(center, "access", { ok: true, data: initial });
-  if (query.data?.ok === false) return <FailureNotice failure={query.data} />;
-  const directory = query.data?.data ?? initial;
+  if (query.data?.ok === false && view === "roles") return <FailureNotice failure={query.data} />;
+  const directory = query.data?.ok ? query.data.data : initial;
   const rolesById = new Map(directory.roles.map((role) => [role.id, role.name]));
   const companiesById = new Map(directory.companies.map((company) => [company.id, company.name]));
   const closeEditor = () => setEditor(null);
   const isUsers = view === "users";
   const members = [directory.owner, ...directory.members].filter((member) => {
     const owner = member.id === directory.owner.id;
-    return matchesSearch(filters.search, member.name, member.login, member.phone, member.position)
+    return matchesSearch(filters.search, member.name, member.login, member.phone, member.position,
+      ...member.company_ids.map((id) => companiesById.get(id) ?? null),
+      ...member.role_ids.map((id) => rolesById.get(id) ?? null), owner ? "Markaz egasi" : null)
       && matchesStatus(member.is_active, filters.status)
       && (!filters.role || (filters.role === "owner" ? owner : member.role_ids.includes(Number(filters.role))))
       && (!filters.company || member.company_ids.includes(Number(filters.company)))
@@ -59,48 +62,25 @@ export function Access({ center, initial, view }: {
           <div className="flex flex-wrap items-center gap-3">
             <h2 className="text-xl font-bold tracking-tight">{isUsers ? "Xodimlar" : "Rollar va ruxsatlar"}</h2>
             <ListFilter value={filters} onChange={setFilters} fields={fields}
-              placeholder={isUsers ? "Ism, lavozim, login yoki telefon" : "Rol nomi"} />
+              placeholder={isUsers ? "F.I.Sh., login, telefon, kompaniya yoki rol" : "Rol nomi"} />
           </div>
           <div className="flex flex-wrap gap-2">
-            {isUsers && <button type="button" className={buttonClass} onClick={() => setEditor({ mode: "attachMember" })}>Mavjudini biriktirish</button>}
-            <button type="button" className={primaryButtonClass} onClick={() => setEditor({ mode: isUsers ? "createMember" : "createRole" })}>
+            {isUsers && <button disabled={query.data?.ok === false} type="button" className={buttonClass} onClick={() => setEditor({ mode: "attachMember" })}>Mavjudini biriktirish</button>}
+            <button type="button" disabled={query.data?.ok === false} className={primaryButtonClass} onClick={() => setEditor({ mode: isUsers ? "createMember" : "createRole" })}>
               <CrmIcon name="plus" className="size-4" /> {isUsers ? "Yangi xodim" : "Rol yaratish"}
             </button>
+            {isUsers && <button type="button" className={buttonClass} aria-label="Ro‘yxatni yangilash"
+              title="Ro‘yxatni yangilash" disabled={query.isFetching} onClick={() => void query.refetch()}>
+              <CrmIcon name="refresh" className={query.isFetching ? "size-4 motion-safe:animate-spin" : "size-4"} />
+            </button>}
           </div>
         </div>
 
         <div className="crm-settings-records">
           {isUsers ? (
-            <>
-              {members.length === 0 && <p className="crm-muted py-3 text-sm">Filtrga mos xodim topilmadi.</p>}
-              <ul className="crm-record-list">
-                {members.map((member) => {
-                  const owner = member.id === directory.owner.id;
-                  const detail = [member.position, member.login, member.phone].filter(Boolean).join(" · ");
-                  const assignments = [...member.role_ids.map((id) => rolesById.get(id)),
-                    ...member.company_ids.map((id) => companiesById.get(id))].filter(Boolean).join(" · ");
-                  return (
-                    <li key={member.id}>
-                      <div className="flex min-w-0 items-center gap-3">
-                        <EmployeeAvatar name={member.name} source={member.avatar} />
-                        <div className="min-w-0">
-                          <p className="break-words font-semibold">{member.name}</p>
-                          <p className="crm-muted mt-1 break-words text-sm">{detail}</p>
-                          <p className="crm-muted mt-1 break-words text-xs">{owner ? "Markaz egasi" : assignments || "Rol va kompaniya biriktirilmagan"}</p>
-                        </div>
-                      </div>
-                      <div className="crm-muted grid gap-1 text-xs">
-                        <span className="font-semibold">{member.is_active ? "Faol" : "Nofaol"}</span>
-                        {!owner && <span>{member.branch_ids.length} ta filial</span>}
-                      </div>
-                      {!owner && <button type="button" className={buttonClass} onClick={() => setEditor({ mode: "updateMember", id: member.id })}>
-                        Tahrirlash
-                      </button>}
-                    </li>
-                  );
-                })}
-              </ul>
-            </>
+            query.data?.ok === false ? <FailureNotice failure={query.data} /> :
+              <EmployeeTable members={members} ownerId={directory.owner.id} companies={companiesById} roles={rolesById}
+                onEdit={(id) => setEditor({ mode: "updateMember", id })} />
           ) : (
             <>
               {roles.length === 0 && <p className="crm-muted py-3 text-sm">{directory.roles.length ? "Filtrga mos rol topilmadi." : "Bu markazda hali rol yaratilmagan."}</p>}

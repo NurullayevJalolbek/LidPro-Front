@@ -26,7 +26,7 @@ export async function apiRequest<T>(
     headers,
     cache: "no-store",
     redirect: "error",
-    signal: AbortSignal.timeout(10_000),
+    signal: options.signal ?? AbortSignal.timeout(10_000),
   });
 
   if (!response.ok) {

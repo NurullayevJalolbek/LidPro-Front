@@ -3,6 +3,7 @@
 import { useState, type ReactNode } from "react";
 import { CrmIcon } from "@/components/ui/crm-icon";
 
+import { ConnectionIndicator } from "@/features/network/components/connection-indicator";
 import { crmThemeCookie } from "@/constants/theme";
 
 export function CrmFrame({
@@ -32,9 +33,10 @@ export function CrmFrame({
     <div className="crm-frame" data-theme={theme}>
       {navigation}
       <div className="min-w-0">
-        <header className="crm-header flex items-center justify-between gap-3">
+        <header className="crm-header flex items-center justify-between gap-2">
           <h1 className="min-w-0 wrap-anywhere text-base font-bold tracking-tight sm:text-2xl">{title}</h1>
           <div className="flex shrink-0 items-center gap-2 sm:gap-2.5">
+            <ConnectionIndicator />
             <span className="crm-language items-center gap-2 rounded-xl px-3 text-xs font-semibold" title="O‘zbek tili">
               <CrmIcon name="globe" className="size-4" />
               UZ

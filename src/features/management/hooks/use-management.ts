@@ -20,6 +20,7 @@ export function useManagementSave(center: number) {
   const queryClient = useQueryClient();
   const router = useRouter();
   return useMutation({
+    networkMode: "always",
     mutationFn: (payload: ManagementMutation) => saveManagement(center, payload),
     onSuccess: async (result, payload) => {
       if (!result.ok) return;

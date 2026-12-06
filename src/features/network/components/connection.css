@@ -1,0 +1,118 @@
+.crm-connection-chip {
+  --connection-tone: var(--crm-muted);
+  --connection-tint: 7%;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  min-height: 32px;
+  padding: .375rem .625rem;
+  border: 1px solid color-mix(in srgb, var(--connection-tone) 24%, var(--crm-border));
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--connection-tone) var(--connection-tint), var(--crm-surface));
+  color: var(--connection-tone);
+  font-size: .75rem;
+  font-weight: 650;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.crm-connection-chip:is([data-status="online"], [data-status="restored"]) {
+  --connection-tone: var(--crm-green);
+}
+
+.crm-connection-chip[data-status="slow"] {
+  --connection-tone: #eab951;
+  --connection-tint: 12%;
+}
+
+.crm-connection-chip[data-status="offline"] {
+  --connection-tone: #ff9ca8;
+  --connection-tint: 12%;
+}
+
+[data-theme="light"] .crm-connection-chip[data-status="slow"] {
+  --connection-tone: #81540b;
+}
+
+[data-theme="light"] .crm-connection-chip[data-status="offline"] {
+  --connection-tone: #a7233b;
+}
+
+.crm-connection-chip:focus-visible {
+  outline: 2px solid var(--connection-tone);
+  outline-offset: 3px;
+}
+
+.crm-connection-icon {
+  width: 1rem;
+  height: 1rem;
+  flex: none;
+}
+
+.crm-connection-chip[data-status="offline"] .crm-connection-icon {
+  animation: crm-connection-pulse 1.8s ease-in-out infinite;
+}
+
+@keyframes crm-connection-pulse {
+  50% { opacity: .45; }
+}
+
+.crm-connection-tooltip {
+  position: absolute;
+  z-index: 2;
+  inset-block-start: calc(100% + 8px);
+  inset-inline-end: 0;
+  width: 14rem;
+  max-width: calc(100vw - 1rem);
+  padding: .625rem .75rem;
+  border: 1px solid #35415a;
+  border-radius: .65rem;
+  background: #141c2e;
+  color: #f2f5ff;
+  box-shadow: 0 6px 20px #0005;
+  font-weight: 500;
+  line-height: 1.45;
+  white-space: normal;
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity .15s ease, visibility .15s;
+}
+
+.crm-connection-tooltip::before {
+  content: "";
+  position: absolute;
+  inset: -8px 0 auto;
+  height: 8px;
+}
+
+.crm-connection-chip[data-tooltip-dismissed="false"]:is(:hover, :focus-visible) .crm-connection-tooltip {
+  visibility: visible;
+  opacity: 1;
+}
+
+@media (max-width: 440px) {
+  .crm-connection-chip {
+    min-width: 32px;
+    justify-content: center;
+    padding-inline: .375rem;
+  }
+
+  .crm-connection-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .crm-connection-tooltip {
+    inset-inline-end: -4rem;
+    width: 11rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .crm-connection-chip[data-status="offline"] .crm-connection-icon { animation: none; }
+  .crm-connection-tooltip { transition: none; }
+}

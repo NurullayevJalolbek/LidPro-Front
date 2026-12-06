@@ -29,3 +29,9 @@ Filtrlar Laravel ruxsat tekshiruvidan o‘tgan joriy ro‘yxatga qo‘llanadi. M
 - Mavjud loginni biriktirishda xodimning boshqa markazlardagi profillari saqlanadi. Shu markazga oldin biriktirilgan xodimni ro‘yxatdan tahrirlang.
 - Login va parolni shu markaz yaratgan va faqat shu markazda ishlatiladigan akkauntda o‘zgartirish mumkin. Parol almashtirilsa, avvalgi sessiyalar bekor qilinadi.
 - Laravel’da ro‘yxat `GET /api/v1/centers/{center}/access` orqali olinadi. Yaratish `POST /users`, biriktirish `POST /users/attach` va tahrirlash `PUT /users/{member}` so‘rovlari tanlangan markaz prefiksi ostida ishlaydi.
+
+### Xodimlar jadvali va kompaniya tanlovi
+
+Jadvalda F.I.Sh., login, telefon, kompaniyalar, rollar, holat va amallar alohida ustunlarda chiqadi. Ustun sarlavhasini bosib saralash, **Filtr** orqali qidirish yoki markazdagi kompaniya bo‘yicha ajratish mumkin.
+
+Xodim yaratish, biriktirish yoki tahrirlash panelidagi **Kompaniyalarni tanlash** orqali bir nechta yozuvni belgilang. Belgilangan kompaniyalar nomi maydon tepasida chiqadi. Tanlovni shu yerdan olib tashlash mumkin. Saqlashda ID’lar `company_ids` ro‘yxati sifatida yuboriladi. Backend faqat tanlangan markazga tegishli kompaniyalarni qabul qiladi.
