@@ -12,7 +12,7 @@ export function FailureNotice({ failure }: { failure: Failure }) {
   return <p role="alert" className="crm-error mb-3 rounded-xl px-3 py-2 text-sm">{failure.message}</p>;
 }
 
-function fieldMessage(failure: Failure | null, name: string) {
+export function fieldMessage(failure: Failure | null, name: string) {
   return Object.entries(failure?.errors ?? {}).find(([key]) => key === name || key.startsWith(name + "."))?.[1]?.[0];
 }
 
@@ -64,16 +64,16 @@ export function Choices({ name, label, options, selected, failure }: {
   );
 }
 
-export function ManagementForm({ center, collect, children, onSaved }: {
+export function ManagementForm({ center, collect, children, onSaved, blocked = false }: {
   center: number; collect: (form: FormData) => ManagementMutation;
-  children: (failure: Failure | null) => ReactNode; onSaved?: () => void;
+  children: (failure: Failure | null) => ReactNode; onSaved?: () => void; blocked?: boolean;
 }) {
   const save = useManagementSave(center);
   const failure = save.data?.ok === false ? save.data : null;
   return (
     <form className="grid gap-3" method="post" onSubmit={(event) => {
       event.preventDefault();
-      if (save.isPending) return;
+      if (save.isPending || blocked) return;
       save.mutate(collect(new FormData(event.currentTarget)), {
         onSuccess(result) { if (result.ok) onSaved?.(); },
       });
@@ -82,7 +82,7 @@ export function ManagementForm({ center, collect, children, onSaved }: {
       {save.isError && <p role="alert" className="crm-error-text text-sm">So‘rovni yuborib bo‘lmadi. Qayta urinib ko‘ring.</p>}
       {children(failure)}
       <div className="flex flex-wrap items-center gap-3">
-        <button className={primaryButtonClass} type="submit" disabled={save.isPending}>{save.isPending ? "Saqlanmoqda…" : "Saqlash"}</button>
+        <button className={primaryButtonClass} type="submit" disabled={save.isPending || blocked}>{save.isPending ? "Saqlanmoqda…" : "Saqlash"}</button>
         {save.data?.ok && <p className="crm-muted text-sm" role="status">Saqlandi.</p>}
       </div>
     </form>

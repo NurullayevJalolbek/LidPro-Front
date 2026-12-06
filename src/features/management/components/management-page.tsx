@@ -18,7 +18,7 @@ import "./management.css";
 export const settingsSections = {
   center: { path: routes.settings, label: "O‘quv markazi", icon: "settings", permission: CenterPermission.ViewCenter },
   branches: { path: routes.branches, label: "Filiallar", icon: "building", permission: CenterPermission.ViewBranches },
-  users: { path: routes.users, label: "Foydalanuvchilar", icon: "students", permission: CenterPermission.ManageAccess },
+  users: { path: routes.users, label: "Xodimlar", icon: "students", permission: CenterPermission.ManageAccess },
   roles: { path: routes.roles, label: "Rollar va ruxsatlar", icon: "team", permission: CenterPermission.ManageAccess },
 } as const;
 

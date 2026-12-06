@@ -31,6 +31,12 @@ export interface Member {
   login: string;
   phone: string | null;
   is_active: boolean;
+  position: string | null;
+  hired_at: string | null;
+  note: string | null;
+  avatar: string | null;
+  company_ids: number[];
+  can_manage_credentials: boolean;
   role_ids: number[];
   branch_ids: number[];
   permissions: CenterPermission[];
@@ -46,6 +52,7 @@ export interface AccessDirectory {
   owner: Member;
   members: Member[];
   roles: CenterRole[];
+  companies: { id: number; name: string; is_active: boolean }[];
   branches: Branch[];
   permissions: CenterPermission[];
 }

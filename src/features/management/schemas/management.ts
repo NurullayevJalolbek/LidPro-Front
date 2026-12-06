@@ -16,10 +16,18 @@ const grants = z.object({
 });
 const center = z.object({ name, phone, is_active: z.boolean().optional() });
 const branch = center.extend({ address: z.string().trim().min(1, "Manzilni kiriting.").max(255) });
-const createMember = grants.extend({
-  name, login, phone,
-  password: z.string().min(12, "Parol kamida 12 belgi bo‘lishi kerak.")
-    .refine((value) => new TextEncoder().encode(value).length <= 72, "Parol 72 baytdan oshmasligi kerak."),
+const password = z.string().min(12, "Parol kamida 12 belgi bo‘lishi kerak.")
+  .refine((value) => new TextEncoder().encode(value).length <= 72, "Parol 72 baytdan oshmasligi kerak.");
+const profile = grants.extend({
+  name: name.optional(),
+  phone: phone.optional(),
+  position: z.string().trim().min(1, "Lavozimni kiriting.").max(255).optional(),
+  hired_at: z.iso.date("Ishga kirgan sanani tekshiring.").optional(),
+  note: z.string().trim().max(2000, "Izoh 2000 belgidan oshmasligi kerak.").nullable().optional(),
+  avatar: z.string().max(90000, "Rasm hajmi juda katta.")
+    .regex(/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/, "PNG, JPEG yoki WebP rasm tanlang.").nullable().optional(),
+  is_active: z.boolean().optional(),
+  company_ids: z.array(centerIdSchema).max(50).optional(),
 });
 const role = z.object({ name: z.string().trim().min(1, "Rol nomini kiriting.").max(80), permissions });
 
@@ -27,9 +35,9 @@ export const mutationSchema = z.discriminatedUnion("operation", [
   z.object({ operation: z.literal("updateCenter"), input: center }),
   z.object({ operation: z.literal("createBranch"), input: branch }),
   z.object({ operation: z.literal("updateBranch"), id: centerIdSchema, input: branch }),
-  z.object({ operation: z.literal("createMember"), input: createMember }),
-  z.object({ operation: z.literal("attachMember"), input: grants.extend({ login }) }),
-  z.object({ operation: z.literal("updateMember"), id: centerIdSchema, input: grants }),
+  z.object({ operation: z.literal("createMember"), input: profile.extend({ name, login, password }) }),
+  z.object({ operation: z.literal("attachMember"), input: profile.extend({ login }) }),
+  z.object({ operation: z.literal("updateMember"), id: centerIdSchema, input: profile.extend({ login: login.optional(), password: password.optional() }) }),
   z.object({ operation: z.literal("createRole"), input: role }),
   z.object({ operation: z.literal("updateRole"), id: centerIdSchema, input: role }),
 ]);
