@@ -1,6 +1,6 @@
 "use server";
 
-import { getSection, managementRequest } from "./client";
+import { getCompany, getSection, managementRequest } from "./client";
 import { centerIdSchema, mutationSchema, sectionSchema, type ManagementMutation } from "../schemas/management";
 import type { Outcome, Section, SectionData } from "../types";
 
@@ -9,6 +9,14 @@ export async function readManagement<T extends Section>(center: number, section:
     return { ok: false, status: 404, message: "So‘ralgan bo‘lim topilmadi." };
   }
   return getSection(center, section);
+}
+
+export async function readCompany(center: number, id: number) {
+  if (!centerIdSchema.safeParse(center).success || !centerIdSchema.safeParse(id).success) {
+    return { ok: false, status: 404, message: "Kompaniya topilmadi." } as const;
+  }
+
+  return getCompany(center, id);
 }
 
 export async function saveManagement(center: number, payload: ManagementMutation): Promise<Outcome<unknown>> {
@@ -31,9 +39,14 @@ export async function saveManagement(center: number, payload: ManagementMutation
     case "updateCenter": return managementRequest(path, "PUT", mutation.input);
     case "createBranch": return managementRequest(path + "/branches", "POST", mutation.input);
     case "updateBranch": return managementRequest(`${path}/branches/${mutation.id}`, "PUT", mutation.input);
+    case "createCompany": return managementRequest(path + "/companies", "POST", mutation.input);
+    case "updateCompany": return managementRequest(`${path}/companies/${mutation.id}`, "PUT", mutation.input);
     case "createMember": return managementRequest(path + "/users", "POST", mutation.input);
-    case "attachMember": return managementRequest(path + "/users/attach", "POST", mutation.input);
+    case "deleteMember": return managementRequest(`${path}/users/${mutation.id}`, "DELETE");
     case "updateMember": return managementRequest(`${path}/users/${mutation.id}`, "PUT", mutation.input);
+    case "createPosition": return managementRequest(path + "/positions", "POST", mutation.input);
+    case "updatePosition": return managementRequest(path + "/positions/" + mutation.id, "PUT", mutation.input);
+    case "deletePosition": return managementRequest(path + "/positions/" + mutation.id, "DELETE");
     case "createRole": return managementRequest(path + "/roles", "POST", mutation.input);
     case "updateRole": return managementRequest(`${path}/roles/${mutation.id}`, "PUT", mutation.input);
   }

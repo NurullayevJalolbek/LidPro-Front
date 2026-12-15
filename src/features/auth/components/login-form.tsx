@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
+import { RequiredMark } from "@/components/ui/required-mark";
 import { routes } from "@/constants/routes";
 import { useLogin } from "../hooks/use-auth-mutations";
 
@@ -49,7 +50,7 @@ export function LoginForm() {
         </div>
         <form method="post" onSubmit={handleSubmit} noValidate>
           <div className="field">
-            <label htmlFor="username">Login</label>
+            <label htmlFor="username">Login<RequiredMark /></label>
             <input
               id="username"
               name="username"
@@ -66,7 +67,7 @@ export function LoginForm() {
             {usernameError && <p className="field-error" id="username-error" role="alert">{usernameError}</p>}
           </div>
           <div className="field">
-            <label htmlFor="password">Parol</label>
+            <label htmlFor="password">Parol<RequiredMark /></label>
             <div className="password-field">
               <input
                 id="password"

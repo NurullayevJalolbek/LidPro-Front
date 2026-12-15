@@ -14,9 +14,18 @@ Ushbu qoidalar mijozlar ishlatadigan CRM interfeysining vizual uslubi va layout 
 
 ## 3. Header va boshqaruv bloklari
 - Yuqori `Header` panelida: chapda brend ikonkasi va sahifa nomi (masalan, *Boshqaruv paneli*), o‘ngda til almashtirgich (`UZ`), bildirishnoma belgisi, dark/light tema tugmasi va foydalanuvchi avatari.
-- Tez-tez ishlatiladigan menyular asosiy sidebar’da turadi. O‘quv markazi, filiallar, foydalanuvchilar va rollar bitta **Sozlamalar** bo‘limining ichki menyusiga joylanadi.
+- Tez-tez ishlatiladigan menyular asosiy sidebar’da turadi. Kompaniyalar, filiallar, xodimlar, lavozimlar va rollar bitta **Sozlamalar** bo‘limining ichki menyusiga joylanadi.
 - Filtr qo‘llanadigan ro‘yxat sarlavhasi yonida **Filtr** tugmasi bo‘ladi. Filtr paneli dastlab yopiq va tugma bosilganda o‘ngdan modal sifatida ochiladi. **Qo‘llash** tanlovlarni ishga tushiradi, **Tozalash** esa ro‘yxatni dastlabki holatga qaytaradi.
-- Ro‘yxatdagi yaratish va tahrirlash formalarini tegishli amal bosilganda o‘ng panelda ko‘rsat. Bitta yozuvni tahrirlaydigan sozlamalar sahifasi, masalan markaz profili, formani sahifaning o‘zida ko‘rsatishi mumkin.
+- Ro‘yxatdagi yaratish va tahrirlash formalarini tegishli amal bosilganda o‘ng panelda ko‘rsat. Bitta yozuvni tahrirlaydigan sozlamalar sahifasi, masalan markaz profili, formani sahifaning o‘zida ko‘rsatishi mumkin. Kompaniyaning bank, aloqa va hujjat maydonlari alohida yaratish va tahrirlash sahifalarida guruhlanadi.
+
+- O‘chirish amali tasdiqlash modalidan keyin bajariladi. Natija o‘ng yuqoridagi bildirishnomada ko‘rsatiladi.
+
+- Majburiy maydon labelidan keyin qizil yulduzcha ko‘rsatiladi.
+- Har bir ma’lumot jadvalining birinchi ustuni tartib raqami (#). Raqamlar joriy saralash va filtr tartibida hisoblanadi, sahifalangan jadvallarda keyingi sahifada davom etadi.
+- Bo‘sh ro‘yxatda kontent markazida bo‘limga mos ikonka va matn ko‘rsatiladi. Filtr natija bermasa, shu joyda filtrni tozalash amali chiqadi.
+
+- Sozlamalar ichki menyusi sahifa skrollanganda header ostida ko‘rinadi. Bo‘lim hisoblagichlari tanlangan ish maydonidagi ruxsat etilgan yozuvlar sonini ko‘rsatadi.
+- Checkbox va select maydonlari CRM bo‘ylab bir xil uslubda. Qidiriladigan ko‘p qiymatli tanlovlarda tanlangan qiymatlar maydon tepasida turadi.
 
 ## 4. Arxitektura mosligi
 - Layout, Sidebar va Header komponentlarini `/Users/jalolbeknurullayev/lidpro-front/docs/architecture.md` ga muvofiq `src/components/layouts/` va `src/features/<modul>/components/` ichiga joylashtir.

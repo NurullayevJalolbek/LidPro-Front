@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { CrmIcon } from "@/components/ui/crm-icon";
+import { RecordAction } from "./record-action";
 import type { Member } from "../types";
 import { EmployeeAvatar } from "./employee-editor";
 
@@ -24,9 +24,9 @@ function Tags({ labels }: { labels: string[] }) {
   ) : <span className="crm-muted">—</span>;
 }
 
-export function EmployeeTable({ members, ownerId, companies, roles, onEdit }: {
+export function EmployeeTable({ members, ownerId, companies, roles, onView, onEdit, onRemove }: {
   members: Member[]; ownerId: number; companies: ReadonlyMap<number, string>;
-  roles: ReadonlyMap<number, string>; onEdit: (id: number) => void;
+  roles: ReadonlyMap<number, string>; onView: (member: Member) => void; onEdit: (id: number) => void; onRemove: (member: Member) => void;
 }) {
   const [sort, setSort] = useState<{ key: SortKey; descending: boolean } | null>(null);
   const rows = members.map((member) => ({
@@ -54,6 +54,7 @@ export function EmployeeTable({ members, ownerId, companies, roles, onEdit }: {
     <div className="crm-employee-table-scroll" role="region" aria-label="Xodimlar ro‘yxati" tabIndex={0}>
       <table className="crm-employee-table">
         <thead><tr>
+          <th scope="col" className="crm-table-number" aria-label="Tartib raqami">#</th>
           {columns.map(({ key, label }) => (
             <th key={key} scope="col" aria-sort={sort?.key === key ? (sort.descending ? "descending" : "ascending") : undefined}>
               <button className="crm-employee-sort" type="button"
@@ -65,8 +66,9 @@ export function EmployeeTable({ members, ownerId, companies, roles, onEdit }: {
           <th scope="col">Amallar</th>
         </tr></thead>
         <tbody>
-          {rows.map(({ member, companies: companyNames, roles: roleNames }) => (
+          {rows.map(({ member, companies: companyNames, roles: roleNames }, index) => (
             <tr key={member.id}>
+              <td className="crm-table-number">{index + 1}</td>
               <th scope="row">
                 <div className="flex items-center gap-3">
                   <EmployeeAvatar name={member.name} source={member.avatar} />
@@ -81,15 +83,17 @@ export function EmployeeTable({ members, ownerId, companies, roles, onEdit }: {
               <td><Tags labels={companyNames} /></td>
               <td><Tags labels={roleNames} /></td>
               <td><span className="crm-status" data-active={member.is_active}>{member.is_active ? "Faol" : "Nofaol"}</span></td>
-              <td>{member.id !== ownerId && (
-                <button className="crm-employee-icon" type="button" title="Tahrirlash"
-                  aria-label={`${member.name} — tahrirlash`} onClick={() => onEdit(member.id)}>
-                  <CrmIcon name="edit" className="size-4" />
-                </button>
-              )}</td>
+              <td>
+                <div className="flex gap-1.5">
+                  <RecordAction action="view" name={member.name} onClick={() => onView(member)} />
+                  {member.id !== ownerId && <>
+                    <RecordAction action="edit" name={member.name} onClick={() => onEdit(member.id)} />
+                    <RecordAction action="remove" name={member.name} onClick={() => onRemove(member)} />
+                  </>}
+                </div>
+              </td>
             </tr>
           ))}
-          {!rows.length && <tr><td colSpan={7} className="crm-muted text-center">Filtrga mos xodim topilmadi.</td></tr>}
         </tbody>
       </table>
     </div>

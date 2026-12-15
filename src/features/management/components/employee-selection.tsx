@@ -4,6 +4,7 @@ import { useId, useState } from "react";
 import { CrmIcon } from "@/components/ui/crm-icon";
 import type { Failure } from "../types";
 import { fieldMessage } from "./form-controls";
+import { CrmCheckbox } from "./selection-controls";
 import { matchesSearch } from "./list-filter";
 
 export function EmployeeSelection({ name, label, options, initial, failure }: {
@@ -35,17 +36,18 @@ export function EmployeeSelection({ name, label, options, initial, failure }: {
         ))}
       </div>}
       {options.length > 0 ? (
-        <details className="crm-input rounded-xl" aria-describedby={error ? id : undefined}>
+        <details className="crm-input crm-multi-select" aria-describedby={error ? id : undefined}>
           <summary className="crm-employee-picker">
-            {label}ni tanlash <CrmIcon name="chevron" className="size-4" />
+            <span>{label}ni tanlash</span>
+            <CrmIcon name="chevron" className="crm-select-chevron" />
           </summary>
-          <div className="grid gap-2 border-t border-[var(--crm-border)] p-3">
+          <div className="crm-multi-options">
             <input type="search" className="crm-input w-full rounded-lg px-3 py-2 text-sm" aria-label={`${label} bo‘yicha qidirish`}
               placeholder="Qidirish…" value={search} onChange={(event) => setSearch(event.target.value)} />
             <div className="grid max-h-44 gap-1 overflow-auto">
               {visible.map((option) => (
                 <label key={option.id} className="crm-employee-option">
-                  <input type="checkbox" checked={selected.includes(option.id)} onChange={() => toggle(option.id)} />
+                  <CrmCheckbox checked={selected.includes(option.id)} onChange={() => toggle(option.id)} />
                   <span>{option.name}</span>
                 </label>
               ))}

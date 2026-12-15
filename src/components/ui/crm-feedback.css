@@ -1,0 +1,121 @@
+.crm-confirm-dialog {
+  --crm-danger-tone: #fda4af;
+  width: min(calc(100% - 2rem), 28rem);
+  max-width: none;
+  margin: auto;
+  padding: 0;
+  color: var(--crm-text);
+  background: var(--crm-surface);
+  border: 1px solid var(--crm-border);
+  border-radius: 1rem;
+  box-shadow: 0 28px 100px #0008;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .crm-confirm-dialog[open] { animation: crm-confirm-enter .16s ease-out; }
+}
+
+@keyframes crm-confirm-enter {
+  from { opacity: 0; transform: translateY(6px) scale(.985); }
+  to { opacity: 1; transform: none; }
+}
+
+.crm-confirm-dialog::backdrop {
+  background: #070b18a8;
+  backdrop-filter: blur(3px);
+}
+
+html:has(.crm-confirm-dialog[open]) {
+  overflow: hidden;
+  scrollbar-gutter: stable;
+}
+
+.crm-confirm-body {
+  display: grid;
+  gap: 1rem;
+  padding: 1.25rem 1.25rem 1rem;
+}
+
+.crm-confirm-header {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: .8rem;
+}
+
+.crm-confirm-note {
+  border-inline-start: 2px solid var(--crm-danger-tone);
+  border-radius: .4rem;
+  padding: .55rem .75rem;
+  background: color-mix(in srgb, var(--crm-danger-tone) 7%, var(--crm-surface));
+  font-size: .8125rem;
+}
+
+.crm-confirm-icon {
+  display: grid;
+  width: 2.5rem;
+  height: 2.5rem;
+  place-items: center;
+  border-radius: .65rem;
+  color: var(--crm-danger-tone);
+  background: color-mix(in srgb, var(--crm-danger-tone) 12%, var(--crm-surface));
+}
+
+.crm-confirm-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: .55rem;
+  padding: .9rem 1.25rem;
+  background: color-mix(in srgb, var(--crm-hover) 28%, var(--crm-surface));
+  border-top: 1px solid var(--crm-border);
+}
+
+.crm-confirm-danger {
+  color: #fff;
+  background: #be123c;
+  border: 1px solid transparent;
+  cursor: pointer;
+}
+
+.crm-confirm-danger:hover:not(:disabled) { background: #a80e33; }
+.crm-confirm-danger:disabled { opacity: .55; cursor: default; }
+
+.crm-status-toast {
+  --crm-toast-tone: var(--crm-green);
+  position: fixed;
+  z-index: 15;
+  inset-block-start: clamp(4.5rem, 10vh, 5.5rem);
+  inset-inline-end: 1rem;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  gap: .6rem;
+  width: min(calc(100vw - 2rem), 24rem);
+  padding: .85rem;
+  border: 1px solid var(--crm-border);
+  border-inline-start: 4px solid var(--crm-toast-tone);
+  border-radius: .6rem;
+  background: var(--crm-surface);
+  color: var(--crm-text);
+  box-shadow: 0 12px 30px var(--crm-shadow);
+}
+
+.crm-status-toast[data-tone="warning"] { --crm-toast-tone: #eab951; }
+.crm-status-toast[data-tone="error"] { --crm-toast-tone: #fda4af; }
+[data-theme="light"] .crm-status-toast[data-tone="warning"] { --crm-toast-tone: #81540b; }
+[data-theme="light"] .crm-status-toast[data-tone="error"],
+[data-theme="light"] .crm-confirm-dialog { --crm-toast-tone: #a7233b; --crm-danger-tone: #a7233b; }
+.crm-toast-icon { color: var(--crm-toast-tone); margin-top: .12rem; }
+
+.crm-toast-dismiss {
+  display: grid;
+  place-items: center;
+  width: 1.7rem;
+  height: 1.7rem;
+  border-radius: .35rem;
+  color: var(--crm-muted);
+  cursor: pointer;
+}
+
+.crm-toast-dismiss:hover { color: var(--crm-text); background: var(--crm-hover); }

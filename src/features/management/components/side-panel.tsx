@@ -3,8 +3,8 @@
 import { useEffect, useId, useRef, type ReactNode } from "react";
 import { CrmIcon } from "@/components/ui/crm-icon";
 
-export function SidePanel({ title, children, onClose }: {
-  title: string; children: ReactNode; onClose: () => void;
+export function SidePanel({ title, children, onClose, wide = false, preventClose = false }: {
+  title: string; children: ReactNode; onClose: () => void; wide?: boolean; preventClose?: boolean;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const titleId = useId();
@@ -22,15 +22,16 @@ export function SidePanel({ title, children, onClose }: {
   return (
     <dialog
       ref={dialog}
-      className="crm-drawer"
+      className={wide ? "crm-drawer crm-drawer-wide" : "crm-drawer"}
       aria-labelledby={titleId}
+      onCancel={(event) => { if (preventClose) event.preventDefault(); }}
       onClose={(event) => { if (!event.currentTarget.open) onClose(); }}
-      onClick={(event) => { if (event.target === event.currentTarget) event.currentTarget.close(); }}
+      onClick={(event) => { if (!preventClose && event.target === event.currentTarget) event.currentTarget.close(); }}
     >
       <div className="crm-drawer-inner">
         <header className="crm-drawer-header">
           <h2 id={titleId} className="text-xl font-bold tracking-tight">{title}</h2>
-          <button type="button" className="crm-icon-button" aria-label="Panelni yopish" onClick={() => dialog.current?.close()}>
+          <button type="button" className="crm-icon-button" aria-label="Panelni yopish" disabled={preventClose} onClick={() => dialog.current?.close()}>
             <CrmIcon name="close" />
           </button>
         </header>

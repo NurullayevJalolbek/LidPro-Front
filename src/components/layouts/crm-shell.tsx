@@ -9,6 +9,7 @@ import { crmThemeCookie } from "@/constants/theme";
 import { LogoutButton } from "@/features/auth/components/logout-button";
 import type { CenterSummary } from "@/features/management/types";
 import type { User } from "@/features/auth/types";
+import { StudentMenu } from "@/features/students/components/student-menu";
 import { CrmFrame } from "./crm-frame";
 import "./crm-shell.css";
 
@@ -21,12 +22,16 @@ const modules = [
   { label: "Hisobotlar", icon: "chart" },
 ] satisfies { label: string; icon: CrmIconName }[];
 
-const settingsPermissions = [CenterPermission.ViewCenter, CenterPermission.ViewBranches, CenterPermission.ManageAccess];
+const settingsPermissions = [CenterPermission.ViewCompanies, CenterPermission.ViewBranches, CenterPermission.ManageAccess, CenterPermission.ManageLeadSettings];
 
 export async function CrmShell({
-  user, children, title = "Bosh sahifa", activePath = routes.home, centers = [],
-}: { user: User; children: ReactNode; title?: string; activePath?: string; centers?: CenterSummary[] }) {
+  user, children, title = "Bosh sahifa", activePath = routes.home, centers = [], activeCenter,
+}: { user: User; children: ReactNode; title?: string; activePath?: string; centers?: CenterSummary[]; activeCenter?: number }) {
   const preference = (await cookies()).get(crmThemeCookie)?.value;
+  const studentCenters = centers.filter(({ permissions }) => permissions.includes(CenterPermission.ViewStudents));
+  const studentCenter = studentCenters.find(({ id }) => id === activeCenter) ?? studentCenters[0];
+  const leadCenters = centers.filter(({ permissions }) => permissions.includes(CenterPermission.ViewLeads));
+  const leadCenter = leadCenters.find(({ id }) => id === activeCenter) ?? leadCenters[0];
   const initialTheme = preference === "light" ? "light" : "dark";
 
   return (
@@ -47,7 +52,11 @@ export async function CrmShell({
               </li>
               {modules.map(({ label, icon }) => (
                 <li key={label}>
-                  <span className="crm-nav-icon" role="img" aria-label={label} title={label}><CrmIcon name={icon} /></span>
+                  {icon === "leads" && leadCenter ? (
+                    <Link href={routes.leads + "?center=" + leadCenter.id} className="crm-nav-icon" title={label} aria-label={label}
+                      aria-current={activePath === routes.leads ? "page" : undefined}><CrmIcon name={icon} /></Link>
+                  ) : icon === "students" && studentCenter ? <StudentMenu center={studentCenter.id} activePath={activePath} />
+                    : <span className="crm-nav-icon" role="img" aria-label={label} title={label}><CrmIcon name={icon} /></span>}
                 </li>
               ))}
               {centers.some(({ permissions }) => settingsPermissions.some((permission) => permissions.includes(permission))) && (

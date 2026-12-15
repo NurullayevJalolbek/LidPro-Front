@@ -16,6 +16,14 @@ export enum CenterPermission {
   EditBranch = "branches.update",
   ViewCompanies = "companies.view",
   ManageCompanies = "companies.manage",
+  ViewLeads = "leads.view",
+  ManageLeads = "leads.manage",
+  ManageLeadSettings = "leads.settings",
+  ViewStudents = "students.view",
+  EditStudents = "students.manage",
+  AssignStudents = "students.assign",
+  StudentDocuments = "students.documents",
+  StudentWorkbook = "students.workbook",
   ManageAccess = "access.manage",
 }
 
@@ -27,5 +35,25 @@ export const permissionLabels: Record<CenterPermission, string> = {
   [CenterPermission.EditBranch]: "Biriktirilgan filiallarni tahrirlash",
   [CenterPermission.ViewCompanies]: "Kompaniyalarni ko‘rish",
   [CenterPermission.ManageCompanies]: "Kompaniyalarni boshqarish",
+  [CenterPermission.ViewLeads]: "Lidlarni ko‘rish",
+  [CenterPermission.ManageLeads]: "Lidlarni boshqarish",
+  [CenterPermission.ManageLeadSettings]: "Lidlar integratsiyasini sozlash",
+  [CenterPermission.ViewStudents]: "O‘quvchilarni ko‘rish",
+  [CenterPermission.EditStudents]: "O‘quvchilarni boshqarish",
+  [CenterPermission.AssignStudents]: "O‘quvchilarni guruhga biriktirish",
+  [CenterPermission.StudentDocuments]: "O‘quvchi hujjatlarini ko‘rish",
+  [CenterPermission.StudentWorkbook]: "O‘quvchilar Excel fayllarini boshqarish",
   [CenterPermission.ManageAccess]: "Foydalanuvchilar va ruxsatlarni boshqarish",
+};
+
+export enum PositionType {
+  Teacher = "teacher",
+  Administration = "administration",
+  Technical = "technical",
+}
+
+export const positionTypeLabels: Record<PositionType, string> = {
+  [PositionType.Teacher]: "O‘qituvchilar",
+  [PositionType.Administration]: "Ma’muriyat",
+  [PositionType.Technical]: "Texnik xodimlar",
 };

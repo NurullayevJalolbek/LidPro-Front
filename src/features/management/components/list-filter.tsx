@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { CrmIcon } from "@/components/ui/crm-icon";
 import { SidePanel } from "./side-panel";
+import { CrmSelect } from "./selection-controls";
 import { buttonClass, primaryButtonClass } from "./styles";
 
 export type Filters = Record<string, string>;
@@ -56,10 +57,10 @@ export function ListFilter({ value, onChange, placeholder, fields = [] }: {
             {fields.map((field) => (
               <label key={field.name} className="crm-filter-field">
                 {field.label}
-                <select className="crm-input rounded-xl" name={field.name} defaultValue={value[field.name] ?? ""}>
+                <CrmSelect name={field.name} defaultValue={value[field.name] ?? ""}>
                   <option value="">Barchasi</option>
                   {field.options.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
-                </select>
+                </CrmSelect>
               </label>
             ))}
             <div className="mt-2 grid grid-cols-2 gap-3">

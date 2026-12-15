@@ -1,11 +1,13 @@
 "use client";
 
 import { useNetworkStatus } from "@/features/network/components/network-status-provider";
+import { RequiredMark } from "@/components/ui/required-mark";
 import { useId, type ReactNode } from "react";
 import type { ManagementMutation } from "../schemas/management";
 import { useManagementSave } from "../hooks/use-management";
 import type { Failure } from "../types";
 
+import { CrmCheckbox } from "./selection-controls";
 import { primaryButtonClass } from "./styles";
 const inputClass = "crm-input mt-1.5 w-full rounded-xl px-3 py-2.5 text-sm";
 
@@ -24,7 +26,7 @@ export function TextField({ name, label, value, failure, type = "text", required
   const error = fieldMessage(failure, name);
   return (
     <label className="min-w-0 text-sm font-medium" htmlFor={id}>
-      {label}
+      {label}{required && <RequiredMark />}
       <input id={id} name={name} type={type} className={inputClass} defaultValue={value ?? ""}
         autoComplete={type === "password" ? "new-password" : undefined} required={required}
         aria-invalid={Boolean(error)} aria-describedby={error ? id + "-error" : undefined} />
@@ -37,7 +39,7 @@ export function ToggleField({ checked, failure }: { checked: boolean; failure: F
   const error = fieldMessage(failure, "is_active");
   return (
     <label className="text-sm font-medium">
-      <span className="flex items-center gap-2"><input type="checkbox" name="is_active" defaultChecked={checked} />Faol</span>
+      <span className="flex items-center gap-2"><CrmCheckbox name="is_active" defaultChecked={checked} />Faol</span>
       {error && <span className="crm-error-text block text-xs">{error}</span>}
     </label>
   );
@@ -54,8 +56,8 @@ export function Choices({ name, label, options, selected, failure }: {
       {options.length === 0 && <p className="crm-muted text-xs">Mavjud yozuvlar yo‘q.</p>}
       <div className="grid gap-2">
         {options.map((option) => (
-          <label key={option.value} className="flex items-start gap-2 text-sm">
-            <input className="mt-1" type="checkbox" name={name} value={option.value} defaultChecked={selected.includes(option.value)} />
+          <label key={option.value} className="crm-employee-option">
+            <CrmCheckbox name={name} value={option.value} defaultChecked={selected.includes(option.value)} />
             <span>{option.label}</span>
           </label>
         ))}

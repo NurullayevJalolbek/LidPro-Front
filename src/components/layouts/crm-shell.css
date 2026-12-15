@@ -456,3 +456,24 @@
     .crm-header { gap: 5px; }
     .crm-header h1 { font-size: 1rem; }
 }
+
+.crm-nav-icon[data-section-active] {
+    background: var(--crm-accent-fill);
+    color: white;
+}
+.crm-student-popover {
+    position: fixed;
+    inset: auto;
+    margin: 0;
+    inline-size: min(17rem, calc(100vw - var(--crm-rail-width) - 1rem));
+    padding: .45rem;
+    border: 1px solid var(--crm-border);
+    border-radius: .9rem;
+    background: var(--crm-surface);
+    color: var(--crm-text);
+    box-shadow: 0 12px 30px var(--crm-shadow);
+}
+.crm-student-popover p { padding: .55rem .65rem; font-weight: 700; border-bottom: 1px solid var(--crm-border); }
+.crm-student-popover nav { display: grid; gap: .2rem; padding-top: .35rem; }
+.crm-student-popover a { display: flex; align-items: center; gap: .6rem; padding: .6rem .65rem; border-radius: .5rem; font-size: .875rem; }
+.crm-student-popover a:is(:hover, [aria-current="page"]) { background: var(--crm-hover); color: var(--crm-accent); }

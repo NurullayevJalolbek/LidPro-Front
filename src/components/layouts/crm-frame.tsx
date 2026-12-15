@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { CrmIcon } from "@/components/ui/crm-icon";
 
 import { ConnectionIndicator } from "@/features/network/components/connection-indicator";
@@ -20,6 +20,20 @@ export function CrmFrame({
   children: ReactNode;
 }) {
   const [theme, setTheme] = useState(initialTheme);
+  const header = useRef<HTMLElement>(null);
+  const frame = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!header.current || !frame.current) return;
+    const element = header.current;
+    const container = frame.current;
+    const updateHeight = () => container.style.setProperty("--crm-header-height", element.offsetHeight + "px");
+    updateHeight();
+
+    const observer = new ResizeObserver(updateHeight);
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
   const dark = theme === "dark";
   const themeLabel = dark ? "Kun rejimiga o‘tish" : "Tun rejimiga o‘tish";
 
@@ -30,10 +44,10 @@ export function CrmFrame({
   }
 
   return (
-    <div className="crm-frame" data-theme={theme}>
+    <div ref={frame} className="crm-frame" data-theme={theme}>
       {navigation}
       <div className="min-w-0">
-        <header className="crm-header flex items-center justify-between gap-2">
+        <header ref={header} className="crm-header flex items-center justify-between gap-2">
           <h1 className="min-w-0 wrap-anywhere text-base font-bold tracking-tight sm:text-2xl">{title}</h1>
           <div className="flex shrink-0 items-center gap-2 sm:gap-2.5">
             <ConnectionIndicator />
