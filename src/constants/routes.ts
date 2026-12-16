@@ -2,6 +2,7 @@ export const routes = {
   home: "/",
   login: "/login",
   leads: "/leads",
+  privacy: "/settings/privacy-policy",
   leadIntegrations: "/settings/lead-integrations",
   students: "/students",
   settings: "/settings",

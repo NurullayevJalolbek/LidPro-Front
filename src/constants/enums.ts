@@ -57,3 +57,6 @@ export const positionTypeLabels: Record<PositionType, string> = {
   [PositionType.Administration]: "Ma’muriyat",
   [PositionType.Technical]: "Texnik xodimlar",
 };
+
+export const privacyLanguages = ["uz", "ru", "en"] as const;
+export const privacyDocuments = ["privacy-policy", "data-deletion"] as const;

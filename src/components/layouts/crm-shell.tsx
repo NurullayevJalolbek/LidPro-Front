@@ -3,7 +3,7 @@ import Link from "next/link";
 import { cookies } from "next/headers";
 import type { ReactNode } from "react";
 import { CrmIcon, type CrmIconName } from "@/components/ui/crm-icon";
-import { CenterPermission, roleLabels } from "@/constants/enums";
+import { CenterPermission, RoleType, roleLabels } from "@/constants/enums";
 import { routes } from "@/constants/routes";
 import { crmThemeCookie } from "@/constants/theme";
 import { LogoutButton } from "@/features/auth/components/logout-button";
@@ -59,7 +59,7 @@ export async function CrmShell({
                     : <span className="crm-nav-icon" role="img" aria-label={label} title={label}><CrmIcon name={icon} /></span>}
                 </li>
               ))}
-              {centers.some(({ permissions }) => settingsPermissions.some((permission) => permissions.includes(permission))) && (
+              {(user.role === RoleType.SuperAdmin || centers.some(({ permissions }) => settingsPermissions.some((permission) => permissions.includes(permission)))) && (
                 <li>
                   <Link href={routes.settings} className="crm-nav-icon" aria-label="Sozlamalar" title="Sozlamalar"
                     aria-current={activePath.startsWith(routes.settings) ? "page" : undefined}>
