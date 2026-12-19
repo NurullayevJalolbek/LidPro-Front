@@ -20,6 +20,10 @@ export async function leadResults(center: number, filters: LeadFilters): Promise
   if (!token) return { ok: false, status: 401, message: "Qayta tizimga kiring." };
   const query = new URLSearchParams();
   for (const [key, value] of Object.entries(filters)) {
+    if (key === "only_stages") {
+      for (const stage of filters.only_stages ?? []) query.append("only_stages[]", stage);
+      continue;
+    }
     if (key === "column_pages") {
       for (const [stage, page] of Object.entries(filters.column_pages ?? {})) {
         query.set("column_pages[" + stage + "]", String(page));

@@ -134,7 +134,7 @@ export function PipelineEditor({ center, pipeline, stages, onClose, onSaved }: {
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
-    const stage_labels = Object.fromEntries(stages.map(({ id }) => [id, value(form, id).trim() || null]));
+    const stage_labels = Object.fromEntries(stages.filter(s => s.id !== LeadStage.Inbox).map(({ id }) => [id, value(form, id).trim() || null]));
     mutation.mutate({ kind: "pipeline", id: pipeline?.id, input: { name: value(form, "name"), stage_labels } }, {
       onSuccess(outcome) { if (outcome.ok) onSaved(); },
     });
@@ -146,7 +146,8 @@ export function PipelineEditor({ center, pipeline, stages, onClose, onSaved }: {
       <TextField name="name" label="Doska nomi" value={pipeline?.name} required failure={failure} />
       <fieldset className="crm-fieldset grid gap-3 rounded-xl p-3">
         <legend className="px-1 text-sm font-semibold">Bosqich nomlari</legend>
-        {stages.map(({ id, label }) => <TextField key={id} name={id} label={label} value={pipeline?.stage_labels?.[id]} failure={failure} />)}
+        <p className="crm-muted text-sm">Yangi lidlar · doim birinchi bosqich</p>
+        {stages.filter(s => s.id !== LeadStage.Inbox).map(({ id, label }) => <TextField key={id} name={id} label={label} value={pipeline?.stage_labels?.[id]} failure={failure} />)}
       </fieldset>
       <div><button type="submit" className={primaryButtonClass} disabled={mutation.isPending}>Saqlash</button></div>
     </form>

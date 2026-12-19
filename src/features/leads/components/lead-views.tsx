@@ -15,7 +15,8 @@ export function LeadSourceBadge({ lead }: { lead: Lead }) {
   return <span className="crm-lead-source" data-source={lead.source}>{sourceLabels[lead.source]}</span>;
 }
 
-export function LeadBoard({ onPage, canConfigure, busy, branches, accept, onConfigure, onReorder, onAdd, onAssign, onArchive, columns, stages, canEdit, onOpen, onAccept, onMove, onStage }: {
+export function LeadBoard({ canViewInbox, inboxCount, onPage, canConfigure, busy, branches, accept, onConfigure, onReorder, onAdd, onAssign, onArchive, columns, stages, canEdit, onOpen, onAccept, onMove, onStage }: {
+  canViewInbox: boolean; inboxCount?: number;
   onPage: (stage: string, page: number) => void;
   canConfigure: boolean; busy: boolean; branches: Branch[]; accept: string;
   onConfigure: (stage?: StageOption) => void; onReorder: (stages: StageOption[]) => void;
@@ -48,18 +49,20 @@ export function LeadBoard({ onPage, canConfigure, busy, branches, accept, onConf
       const option = stages.find(s => s.id === stage);
       const label = option?.label ?? stage;
       const inbox = stage === LeadStage.Inbox;
+      const allowed = !inbox || canViewInbox;
+      const canDrop = canEdit && allowed && !busy;
       return <section key={stage} className="crm-lead-column" data-stage={stage}
         style={option?.color ? {"--stage-color": option.color} as CSSProperties : undefined}
         data-drop={destination === stage}
         onDragOver={(event) => {
-          if ((canEdit && dragging && dragging.stage !== stage)) {
+          if (canDrop && dragging && dragging.stage !== stage) {
             event.preventDefault();
             setDestination(stage);
           }
         }}
         onDragLeave={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setDestination(null); }}
         onDrop={(event) => {
-          if (!dragging || !canEdit || dragging.stage === stage) return;
+          if (!dragging || !canDrop || dragging.stage === stage) return;
           event.preventDefault(); onMove(dragging.id, stage); setDragging(null); setDestination(null);
         }}>
         <header>
@@ -75,6 +78,12 @@ export function LeadBoard({ onPage, canConfigure, busy, branches, accept, onConf
           {canConfigure && <button type="button" disabled={busy || !option} aria-label={label + " — tahrirlash"}
             onClick={() => onConfigure(option)}><Pencil size={15} /></button>}
         </header>
+        {inbox && canConfigure && inboxCount !== undefined &&
+          <button type="button" disabled={busy} className="crm-stage-add" onClick={() => onConfigure(option)}>
+            <UserRound size={15} /> Mas’ul xodimlar ({inboxCount})
+          </button>}
+        {!allowed && <p className="crm-lead-column-empty">Faqat mas’ul xodimlar uchun</p>}
+        {allowed && <>
         {canEdit && onAdd && <button type="button" className="crm-stage-add" onClick={() => onAdd(stage)}><Plus size={16} /> Lid qo‘shish</button>}
         {inbox && canEdit && available.length > 0 && <form className="crm-inbox-team" onSubmit={e => {
           e.preventDefault();
@@ -89,19 +98,19 @@ export function LeadBoard({ onPage, canConfigure, busy, branches, accept, onConf
               <option value="">{people.length ? "Mas’ulni tanlang" : "Umumiy mas’ul topilmadi"}</option>
               {people.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
             </select>
-            <button className="crm-lead-accept" disabled={!people.length}>Biriktirish ({selected.length})</button>
+            <button className="crm-lead-accept" disabled={busy || !people.length}>Biriktirish ({selected.length})</button>
           </>}
         </form>}
         <div key={page} className="crm-lead-column-body">
           {leads.length ? leads.map((lead) => (
-            <article key={lead.id} className="crm-lead-card" draggable={canEdit} onDragStart={(event) => {
+            <article key={lead.id} className="crm-lead-card" draggable={canEdit && !busy} onDragStart={(event) => {
               event.dataTransfer.setData("text/plain", String(lead.id)); event.dataTransfer.effectAllowed = "move"; setDragging(lead);
             }} onDragEnd={() => { setDragging(null); setDestination(null); }}>
               <div className="flex items-start justify-between gap-2">
                 {canEdit && inbox && !lead.assignee_id && <input type="checkbox" aria-label={leadName(lead) + " — tanlash"}
                   checked={checked.includes(lead.id)} onChange={e => setChecked(e.target.checked ? [...checked, lead.id] : checked.filter(id => id !== lead.id))} />}
                 <LeadSourceBadge lead={lead} /><span className="crm-muted text-xs">#{lead.id}</span>
-                {canEdit && <button type="button" title="Arxivlash" aria-label={leadName(lead) + " — arxivlash"} onClick={() => onArchive(lead.id)}><Archive size={14} /></button>}
+                {canEdit && <button type="button" disabled={busy} title="Arxivlash" aria-label={leadName(lead) + " — arxivlash"} onClick={() => onArchive(lead.id)}><Archive size={14} /></button>}
               </div>
               <button type="button" className="crm-lead-name" onClick={() => onOpen(lead.id)}>{leadName(lead)}</button>
               <div className="crm-lead-contact">
@@ -112,7 +121,7 @@ export function LeadBoard({ onPage, canConfigure, busy, branches, accept, onConf
               <footer>
                 <time dateTime={lead.received_at}>{lead.received_label}</time>
                 {canEdit && stage === LeadStage.Inbox && !lead.assignee_id &&
-                  <button type="button" className="crm-lead-accept" aria-label={leadName(lead) + " — qabul qilish"} onClick={() => onAccept(lead.id)}><Check size={14} aria-hidden /> Qabul qilish</button>}
+                  <button type="button" className="crm-lead-accept" disabled={busy} aria-label={leadName(lead) + " — qabul qilish"} onClick={() => onAccept(lead.id)}><Check size={14} aria-hidden /> Qabul qilish</button>}
               </footer>
             </article>
           )) : <div className="crm-lead-column-empty"><Inbox size={21} aria-hidden /> Bu bosqichda lid yo‘q</div>}
@@ -123,6 +132,7 @@ export function LeadBoard({ onPage, canConfigure, busy, branches, accept, onConf
           {page} / {last_page}
           <button type="button" aria-label={label + " — keyingi sahifa"} disabled={busy || page >= last_page} onClick={() => onPage(stage, page + 1)}><ChevronRight size={18} /></button>
         </footer>}
+        </>}
       </section>;
     })}
     {canConfigure && <button type="button" className="crm-stage-new" disabled={busy || stages.length >= 50}

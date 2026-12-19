@@ -9,6 +9,7 @@ export const filtersSchema = z.object({
   pipeline_id: id, view: z.enum(["board", "list"]), search: z.string().trim().max(180).optional(),
   stage: stageId.optional(), source: z.enum(LeadSource).optional(), branch_id: id.optional(),
   assignee_id: id.optional(), archived: z.literal(1).optional(), page: z.number().int().min(1).max(10_000).optional(),
+  only_stages: z.array(stageId).min(1).max(2).optional(),
   column_pages: z.partialRecord(stageId, id).optional(),
   per_page: z.number().int().min(1).max(100).optional(),
 });
@@ -21,6 +22,7 @@ const leadInput = z.object({
 
 const pipelineInput = z.object({
   name: z.string().trim().min(1, "Doskaga nom bering.").max(80),
+  inbox_user_ids: z.array(id).max(500).optional(),
   layout: z.object({
     order: z.array(stageId).min(5).max(50), accept: stageId,
     colors: z.partialRecord(stageId, z.string().regex(/^#[a-fA-F0-9]{6}$/)).optional(),

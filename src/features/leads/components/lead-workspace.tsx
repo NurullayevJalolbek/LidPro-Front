@@ -18,7 +18,7 @@ import { buttonClass, primaryButtonClass } from "@/features/management/component
 import type { Outcome } from "@/features/management/types";
 import { useNetworkStatus } from "@/features/network/components/network-status-provider";
 import { LeadSource, LeadStage, sourceLabels } from "../enums";
-import { useLeadMutation, useLeadOptions, useLeadResults } from "../hooks/use-leads";
+import { previewMove, useLeadMutation, useLeadOptions, useLeadResults } from "../hooks/use-leads";
 import type { LeadAction, LeadFilters } from "../schemas";
 import type { LeadDetails, LeadResult, Options, StageOption } from "../types";
 import { StageEditor, pipelineStages, ExportLeads } from "./pipeline-tools";
@@ -39,7 +39,7 @@ export function LeadWorkspace({ center, permissions, initial, initialOptions, in
   const optionsQuery = useLeadOptions(center, initialOptions);
   const options = optionsQuery.data?.ok ? optionsQuery.data.data : initialOptions;
   const query = useLeadResults(center, filters, filters === initialFilters ? initial : undefined);
-  const mutation = useLeadMutation(center);
+  const mutation = useLeadMutation(center, filters);
   const { browserOffline: offline } = useNetworkStatus();
   const canManage = permissions.includes(CenterPermission.ManageLeads);
   const canConfigure = permissions.includes(CenterPermission.ManageLeadSettings);
@@ -48,9 +48,12 @@ export function LeadWorkspace({ center, permissions, initial, initialOptions, in
   const stages = pipelineStages(options.stages, pipeline);
   const activeFilters = Boolean(filters.search || filters.source || filters.branch_id || filters.assignee_id || filters.stage);
   const pending = mutation.isPending ? mutation.variables : undefined;
-  const order = pending?.kind === "pipeline" && pending.id === pipeline?.id ? pending.input.layout?.order : undefined;
-  const columns = result?.kind !== "board" ? null : !order ? result.columns
-    : [...result.columns].sort((a, b) => order.indexOf(a.stage) - order.indexOf(b.stage));
+  const order = pending?.kind === "pipeline" && pending.id === pipeline?.id ? pending.input.layout?.order : pipeline?.layout?.order;
+  const board = result?.kind === "board" ? result.columns : null;
+  const ordered = board && order ? [...board].sort((a, b) => order.indexOf(a.stage) - order.indexOf(b.stage)) : board;
+  const columns = ordered && pending?.kind === "move" ? previewMove(ordered, pending.id, pending.stage) : ordered;
+  const canViewInbox = pipeline?.can_view_inbox === true;
+  const editableStages = stages.filter(s => canViewInbox || s.id !== LeadStage.Inbox);
   const list = result?.kind === "list" ? result.list : null;
   const isBusy = offline || mutation.isPending;
 
@@ -69,10 +72,11 @@ export function LeadWorkspace({ center, permissions, initial, initialOptions, in
     update({ search: undefined, source: undefined, branch_id: undefined, assignee_id: undefined, stage: undefined });
   }
 
-  function saveStages(next: StageOption[], accept = pipeline?.layout?.accept ?? LeadStage.Contact) {
+  function saveStages(next: StageOption[], accept = pipeline?.layout?.accept ?? LeadStage.Contact, inboxUsers?: number[]) {
     if (!pipeline || !canConfigure) return;
     run({ kind: "pipeline", id: pipeline.id, input: {
       name: pipeline.name,
+      ...(inboxUsers ? { inbox_user_ids: inboxUsers } : {}),
       stage_labels: Object.fromEntries(next.map(s => [s.id, s.label])),
       layout: { order: next.map(s => s.id), accept,
         colors: Object.fromEntries(next.flatMap(s => s.color ? [[s.id, s.color]] : [])) },
@@ -151,15 +155,16 @@ export function LeadWorkspace({ center, permissions, initial, initialOptions, in
     {panel?.kind === "pipeline" && <PipelineEditor center={center} stages={options.stages} onClose={() => setPanel(null)}
       onSaved={() => { setPanel(null); setNotice({tone:"success",title:"Doska yaratildi",message:""}); }} />}
     {panel?.kind === "stage" && <StageEditor stage={panel.stage} stages={stages} busy={isBusy} accept={pipeline?.layout?.accept ?? LeadStage.Contact}
+      inboxUsers={pipeline?.inbox_user_ids ?? null} options={options}
       onSave={saveStages} onClose={() => setPanel(null)} />}
-    {columns && <LeadBoard key={filters.pipeline_id} canConfigure={canConfigure} busy={isBusy} branches={options.branches}
+    {columns && <LeadBoard canViewInbox={canViewInbox} inboxCount={pipeline?.inbox_user_ids?.length} key={filters.pipeline_id} canConfigure={canConfigure} busy={isBusy} branches={options.branches}
       accept={pipeline?.layout?.accept ?? LeadStage.Contact}
       onConfigure={(stage) => setPanel({kind:"stage", stage})} onReorder={saveStages}
       onAdd={options.branches.some(b => b.is_active) ? stage => setPanel({kind:"editor", stage}) : undefined}
       onPage={(stage, page) => update({column_pages:{...filters.column_pages, [stage]:page}})}
       onArchive={setArchiveTarget}
       onAssign={(ids, assignee_id) => run({kind:"assign",input:{ids, assignee_id, pipeline_id:filters.pipeline_id}})}
-      columns={columns} stages={stages} canEdit={canManage && !isBusy}
+      columns={columns} stages={stages} canEdit={canManage && !offline}
       onOpen={(id) => setPanel({ kind: "profile", id })}
       onAccept={(id) => run({ kind: "accept", id })} onMove={(id, stage) => run({ kind: "move", id, stage })}
       onStage={(stage) => update({ stage, view: "list" })} />}
@@ -189,8 +194,8 @@ export function LeadWorkspace({ center, permissions, initial, initialOptions, in
     </section>}
     {panel?.kind === "filter" && <LeadFiltersPanel initial={filters} options={options} stages={stages} onClose={() => setPanel(null)}
       onApply={(next) => { update(next); setPanel(null); }} onClear={() => { reset(); setPanel(null); }} />}
-    {panel?.kind === "editor" && <LeadEditor center={center} pipeline={filters.pipeline_id} stage={panel.stage ?? filters.stage ?? LeadStage.Inbox}
-      stages={stages} options={options} record={panel.record} onClose={() => setPanel(null)}
+    {panel?.kind === "editor" && <LeadEditor center={center} pipeline={filters.pipeline_id} stage={panel.stage ?? filters.stage ?? editableStages[0]?.id}
+      stages={editableStages} options={options} record={panel.record} onClose={() => setPanel(null)}
       onSaved={() => { setPanel(null); setNotice({ tone: "success", title: "Lid saqlandi", message: "" }); }} />}
     {panel?.kind === "profile" && <LeadProfile center={center} lead={panel.id} canManage={canManage && !isBusy} stages={stages}
       onClose={() => setPanel(null)} onEdit={(record) => setPanel({ kind: "editor", record })}

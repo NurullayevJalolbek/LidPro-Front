@@ -8,7 +8,7 @@ import { buttonClass, primaryButtonClass } from "@/features/management/component
 import { readLeadResults } from "../api/actions";
 import { LeadStage, sourceLabels } from "../enums";
 import type { LeadFilters } from "../schemas";
-import type { Pipeline, StageOption } from "../types";
+import type { Options, Pipeline, StageOption } from "../types";
 
 export function pipelineStages(defaults: StageOption[], pipeline?: Pipeline): StageOption[] {
   return (pipeline?.layout?.order ?? defaults.map(s => s.id)).map(id => ({
@@ -23,9 +23,10 @@ const palette = [
   "#4338ca", "#7c3aed", "#c026d3", "#db2777", "#be123c", "#92400e", "#64748b", "#334155",
 ];
 
-export function StageEditor({ stage, stages, busy, accept, onSave, onClose }: {
+export function StageEditor({ inboxUsers, options, stage, stages, busy, accept, onSave, onClose }: {
   stage?: StageOption; stages: StageOption[]; busy: boolean; accept: string;
-  onSave: (next: StageOption[], target: string) => void; onClose: () => void;
+  inboxUsers: number[] | null; options: Options;
+  onSave: (next: StageOption[], target: string, users?: number[]) => void; onClose: () => void;
 }) {
   const [name, setName] = useState(stage?.label ?? "");
   const [color, setColor] = useState(stage?.color?.toLowerCase() ?? palette[Object.values<string>(LeadStage).indexOf(stage?.id ?? "")] ?? palette[5]);
@@ -36,7 +37,9 @@ export function StageEditor({ stage, stages, busy, accept, onSave, onClose }: {
   }, []);
   const [target, setTarget] = useState(stage?.id === accept);
   const inbox = stage?.id === LeadStage.Inbox;
-  const duplicate = stages.some(s => s.id !== stage?.id && s.label.toLowerCase() === name.trim().toLowerCase());
+  const staff = [...new Map(options.branches.filter(b => b.is_active).flatMap(b => b.assignees)
+    .filter(person => person.id !== options.inbox_owner_id).map(person => [person.id, person])).values()];
+  const duplicate = !inbox && stages.some(s => s.id !== stage?.id && s.label.toLowerCase() === name.trim().toLowerCase());
 
   return <SidePanel title={stage ? "Voronkani tahrirlash" : "Yangi voronka"} onClose={onClose} preventClose={busy}>
     <form className="grid grid-cols-1 gap-5" onSubmit={event => {
@@ -46,12 +49,24 @@ export function StageEditor({ stage, stages, busy, accept, onSave, onClose }: {
       const item = { id, label: name.trim(), color };
       const next = stages.filter(s => s.id !== id);
       next.splice(inbox ? 0 : Number(new FormData(event.currentTarget).get("position")), 0, item);
-      onSave(next, target ? id : accept);
+      const users = inbox && inboxUsers ? new FormData(event.currentTarget).getAll("staff").map(Number) : undefined;
+      onSave(next, target ? id : accept, users);
     }}>
       <label className="crm-filter-field">Voronka nomi
-        <input className="crm-input rounded-lg p-3" required autoFocus maxLength={60} placeholder="Masalan, Sinov darsi"
+        <input className="crm-input rounded-lg p-3" required readOnly={inbox} autoFocus={!inbox} maxLength={60} placeholder="Masalan, Sinov darsi"
           value={name} onChange={e => setName(e.target.value)} />
       </label>
+      {inbox && inboxUsers && <fieldset className="grid gap-2 text-sm">
+        <legend className="mb-2 font-semibold">Mas’ul xodimlar</legend>
+        <p className="crm-muted">Instagram va Facebook lidlari shu yerga tushadi. Markaz egasi doim ko‘radi. Tanlangan xodimlar faqat o‘z filiallaridagi lidlarni CRM ruxsatlari doirasida ko‘radi.</p>
+        <div className="grid max-h-52 gap-1 overflow-y-auto">
+          {staff.map(person => <label key={person.id} className="flex cursor-pointer items-center gap-3 rounded-lg p-2">
+            <input type="checkbox" name="staff" value={person.id} defaultChecked={inboxUsers.includes(person.id)} />
+            {person.name}
+          </label>)}
+          {!staff.length && <p className="crm-muted">Faol filialga biriktirilgan xodim yo‘q.</p>}
+        </div>
+      </fieldset>}
       {duplicate && <p role="alert" className="crm-error-text">Bu nom allaqachon ishlatilgan.</p>}
       <fieldset className="min-w-0"><legend className="mb-2 text-sm">Rang</legend>
         <div className="flex items-center gap-2">
