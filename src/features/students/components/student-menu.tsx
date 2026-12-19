@@ -11,7 +11,7 @@ export function StudentMenu({ center, activePath }: { center: number; activePath
   const active = activePath.startsWith("/students");
   return (
     <>
-      <button type="button" className="crm-nav-icon" aria-label="O‘quvchilar" title="O‘quvchilar"
+      <button type="button" className="crm-nav-icon" aria-label="O‘quvchilar"
         data-section-active={active || undefined} popoverTarget={id}
         onClick={(event) => {
           const anchor = event.currentTarget.getBoundingClientRect();

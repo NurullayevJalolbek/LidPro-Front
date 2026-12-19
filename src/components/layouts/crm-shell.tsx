@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 import { CrmIcon, type CrmIconName } from "@/components/ui/crm-icon";
 import { CenterPermission, RoleType, roleLabels } from "@/constants/enums";
 import { routes } from "@/constants/routes";
-import { crmThemeCookie } from "@/constants/theme";
+import { crmRailCookie, crmThemeCookie } from "@/constants/theme";
 import { LogoutButton } from "@/features/auth/components/logout-button";
 import type { CenterSummary } from "@/features/management/types";
 import type { User } from "@/features/auth/types";
@@ -27,7 +27,8 @@ const settingsPermissions = [CenterPermission.ViewCompanies, CenterPermission.Vi
 export async function CrmShell({
   user, children, title = "Bosh sahifa", activePath = routes.home, centers = [], activeCenter,
 }: { user: User; children: ReactNode; title?: string; activePath?: string; centers?: CenterSummary[]; activeCenter?: number }) {
-  const preference = (await cookies()).get(crmThemeCookie)?.value;
+  const preferences = await cookies();
+  const preference = preferences.get(crmThemeCookie)?.value;
   const studentCenters = centers.filter(({ permissions }) => permissions.includes(CenterPermission.ViewStudents));
   const studentCenter = studentCenters.find(({ id }) => id === activeCenter) ?? studentCenters[0];
   const leadCenters = centers.filter(({ permissions }) => permissions.includes(CenterPermission.ViewLeads));
@@ -36,32 +37,34 @@ export async function CrmShell({
 
   return (
     <CrmFrame
+      initialExpanded={preferences.get(crmRailCookie)?.value === "expanded"}
       initialTheme={initialTheme}
       title={title}
       navigation={
-        <aside className="crm-rail flex flex-col items-center">
+        <>
           <Link href={routes.home} className="crm-logo" title="LidPro CRM">
             <Image src="/lidpro-app-icon.svg" alt="LidPro CRM" width={44} height={44} unoptimized />
+            <span aria-hidden="true">LidPro CRM</span>
           </Link>
-          <nav className="crm-nav" aria-label="Asosiy navigatsiya">
+          <nav id="crm-navigation" className="crm-nav" aria-label="Asosiy navigatsiya">
             <ul className="flex flex-col items-center gap-1.5">
               <li>
-                <Link href={routes.home} className="crm-nav-icon" title="Bosh sahifa" aria-label="Bosh sahifa" aria-current={activePath === routes.home ? "page" : undefined}>
+                <Link href={routes.home} className="crm-nav-icon" aria-label="Bosh sahifa" aria-current={activePath === routes.home ? "page" : undefined}>
                   <CrmIcon name="home" />
                 </Link>
               </li>
               {modules.map(({ label, icon }) => (
                 <li key={label}>
                   {icon === "leads" && leadCenter ? (
-                    <Link href={routes.leads + "?center=" + leadCenter.id} className="crm-nav-icon" title={label} aria-label={label}
+                    <Link href={routes.leads + "?center=" + leadCenter.id} className="crm-nav-icon" aria-label={label}
                       aria-current={activePath === routes.leads ? "page" : undefined}><CrmIcon name={icon} /></Link>
                   ) : icon === "students" && studentCenter ? <StudentMenu center={studentCenter.id} activePath={activePath} />
-                    : <span className="crm-nav-icon" role="img" aria-label={label} title={label}><CrmIcon name={icon} /></span>}
+                    : <span className="crm-nav-icon" role="img" aria-label={label}><CrmIcon name={icon} /></span>}
                 </li>
               ))}
               {(user.role === RoleType.SuperAdmin || centers.some(({ permissions }) => settingsPermissions.some((permission) => permissions.includes(permission)))) && (
                 <li>
-                  <Link href={routes.settings} className="crm-nav-icon" aria-label="Sozlamalar" title="Sozlamalar"
+                  <Link href={routes.settings} className="crm-nav-icon" aria-label="Sozlamalar"
                     aria-current={activePath.startsWith(routes.settings) ? "page" : undefined}>
                     <CrmIcon name="settings" />
                   </Link>
@@ -69,7 +72,7 @@ export async function CrmShell({
               )}
             </ul>
           </nav>
-        </aside>
+        </>
       }
       account={
         <details className="relative">

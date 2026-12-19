@@ -4,21 +4,25 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { CrmIcon } from "@/components/ui/crm-icon";
 
 import { ConnectionIndicator } from "@/features/network/components/connection-indicator";
-import { crmThemeCookie } from "@/constants/theme";
+import { ChevronsRight } from "lucide-react";
+import { crmRailCookie, crmThemeCookie } from "@/constants/theme";
 
 export function CrmFrame({
+  initialExpanded,
   initialTheme,
   title,
   navigation,
   account,
   children,
 }: {
+  initialExpanded: boolean;
   initialTheme: "light" | "dark";
   title: string;
   navigation: ReactNode;
   account: ReactNode;
   children: ReactNode;
 }) {
+  const [expanded, setExpanded] = useState(initialExpanded);
   const [theme, setTheme] = useState(initialTheme);
   const header = useRef<HTMLElement>(null);
   const frame = useRef<HTMLDivElement>(null);
@@ -37,6 +41,11 @@ export function CrmFrame({
   const dark = theme === "dark";
   const themeLabel = dark ? "Kun rejimiga o‘tish" : "Tun rejimiga o‘tish";
 
+  function toggleRail() {
+    setExpanded(!expanded);
+    document.cookie = `${crmRailCookie}=${expanded ? "compact" : "expanded"}; Path=/; Max-Age=31536000; SameSite=Lax`;
+  }
+
   function toggleTheme() {
     const next = dark ? "light" : "dark";
     setTheme(next);
@@ -44,8 +53,15 @@ export function CrmFrame({
   }
 
   return (
-    <div ref={frame} className="crm-frame" data-theme={theme}>
-      {navigation}
+    <div ref={frame} className="crm-frame" data-theme={theme} data-expanded={expanded}>
+      <aside className="crm-rail flex flex-col items-center">
+        {navigation}
+        <button type="button" className="crm-rail-toggle" onClick={toggleRail}
+          aria-controls="crm-navigation" aria-expanded={expanded}
+          aria-label={expanded ? "Menyuni yig‘ish" : "Menyuni kengaytirish"}>
+          <ChevronsRight size={16} aria-hidden="true" />
+        </button>
+      </aside>
       <div className="min-w-0">
         <header ref={header} className="crm-header flex items-center justify-between gap-2">
           <h1 className="min-w-0 wrap-anywhere text-base font-bold tracking-tight sm:text-2xl">{title}</h1>
