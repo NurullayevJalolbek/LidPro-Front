@@ -16,7 +16,7 @@ import "./crm-shell.css";
 const modules = [
   { label: "Lidlar", icon: "leads" },
   { label: "O‘quvchilar", icon: "students" },
-  { label: "Guruhlar", icon: "groups" },
+  { label: "Shaxmatka", icon: "schedule" },
   { label: "Davomat", icon: "calendar" },
   { label: "To‘lovlar", icon: "payments" },
   { label: "Hisobotlar", icon: "chart" },
@@ -33,6 +33,8 @@ export async function CrmShell({
   const studentCenter = studentCenters.find(({ id }) => id === activeCenter) ?? studentCenters[0];
   const leadCenters = centers.filter(({ permissions }) => permissions.includes(CenterPermission.ViewLeads));
   const leadCenter = leadCenters.find(({ id }) => id === activeCenter) ?? leadCenters[0];
+  const scheduleCenters = centers.filter(c => c.permissions.some(p => p === CenterPermission.ViewSchedule || p === CenterPermission.ManageSchedule));
+  const scheduleCenter = scheduleCenters.find(c => c.id === activeCenter) ?? scheduleCenters[0];
   const initialTheme = preference === "light" ? "light" : "dark";
 
   return (
@@ -53,9 +55,12 @@ export async function CrmShell({
                   <CrmIcon name="home" />
                 </Link>
               </li>
-              {modules.map(({ label, icon }) => (
+              {modules.filter(m => m.icon !== "schedule" || scheduleCenter).map(({ label, icon }) => (
                 <li key={label}>
-                  {icon === "leads" && leadCenter ? (
+                  {icon === "schedule" && scheduleCenter ? (
+                    <Link href={routes.schedule + "?center=" + scheduleCenter.id} className="crm-nav-icon" aria-label={label} title={label}
+                      aria-current={activePath === routes.schedule ? "page" : undefined}><CrmIcon name={icon} /></Link>
+                  ) : icon === "leads" && leadCenter ? (
                     <Link href={routes.leads + "?center=" + leadCenter.id} className="crm-nav-icon" aria-label={label}
                       aria-current={activePath === routes.leads ? "page" : undefined}><CrmIcon name={icon} /></Link>
                   ) : icon === "students" && studentCenter ? <StudentMenu center={studentCenter.id} activePath={activePath} />

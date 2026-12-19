@@ -1,6 +1,7 @@
 export const routes = {
   home: "/",
   login: "/login",
+  schedule: "/shaxmatka",
   leads: "/leads",
   privacy: "/settings/privacy-policy",
   leadIntegrations: "/settings/lead-integrations",

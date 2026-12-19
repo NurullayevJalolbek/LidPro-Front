@@ -10,6 +10,7 @@ const icons = {
   leads: <><path d="M3 7h18M6 3v4m12-4v4" /><rect x="3" y="5" width="18" height="16" rx="3" /><circle cx="12" cy="12" r="2" /><path d="M8 18a4 4 0 0 1 8 0" /></>,
   students: <><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2m20 0v-2a4 4 0 0 0-3-3.9M17 3.1a4 4 0 0 1 0 7.8" /><circle cx="9" cy="7" r="4" /></>,
   building: <><rect x="5" y="3" width="14" height="18" rx="2" /><path d="M9 7h1m4 0h1m-6 4h1m4 0h1m-6 4h1m4 0h1m-5 6v-3h4v3" /></>,
+  schedule: <><rect x="3" y="4" width="18" height="17" rx="2" /><path d="M3 9h18M8 3v3m8-3v3M8 9v12m4-8h5m-5 4h3" /></>,
   groups: <><rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="7" height="7" rx="1.5" /><rect x="14" y="14" width="7" height="7" rx="1.5" /></>,
   calendar: <><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M16 3v4M8 3v4M3 10h18m-12 6 2 2 4-4" /></>,
   payments: <><rect x="3" y="5" width="18" height="14" rx="3" /><path d="M3 10h18M7 15h4" /></>,
