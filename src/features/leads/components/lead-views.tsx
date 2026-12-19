@@ -1,5 +1,6 @@
 "use client";
 
+import { CrmCheckbox } from "@/features/management/components/selection-controls";
 import { useStageDrag } from "../hooks/use-stage-drag";
 import { useState, type CSSProperties } from "react";
 import { Archive, ChevronLeft, ChevronRight, GripVertical, Pencil, Plus, ArrowRight, Check, Inbox, Mail, Phone, UserRound } from "lucide-react";
@@ -90,7 +91,7 @@ export function LeadBoard({ canViewInbox, inboxCount, onPage, canConfigure, busy
           const person = Number(new FormData(e.currentTarget).get("person"));
           if (selected.length && people.some(p => p.id === person)) onAssign(selected.map(l => l.id), person);
         }}>
-          <label><input type="checkbox" checked={selected.length === available.length}
+          <label><CrmCheckbox checked={selected.length === available.length}
             onChange={e => setChecked(e.target.checked ? available.map(l => l.id) : [])} /> Sahifadagilarni tanlash</label>
           <p>Qabul qilingach → {target}</p>
           {selected.length > 0 && <>
@@ -107,7 +108,7 @@ export function LeadBoard({ canViewInbox, inboxCount, onPage, canConfigure, busy
               event.dataTransfer.setData("text/plain", String(lead.id)); event.dataTransfer.effectAllowed = "move"; setDragging(lead);
             }} onDragEnd={() => { setDragging(null); setDestination(null); }}>
               <div className="flex items-start justify-between gap-2">
-                {canEdit && inbox && !lead.assignee_id && <input type="checkbox" aria-label={leadName(lead) + " — tanlash"}
+                {canEdit && inbox && !lead.assignee_id && <CrmCheckbox aria-label={leadName(lead) + " — tanlash"}
                   checked={checked.includes(lead.id)} onChange={e => setChecked(e.target.checked ? [...checked, lead.id] : checked.filter(id => id !== lead.id))} />}
                 <LeadSourceBadge lead={lead} /><span className="crm-muted text-xs">#{lead.id}</span>
                 {canEdit && <button type="button" disabled={busy} title="Arxivlash" aria-label={leadName(lead) + " — arxivlash"} onClick={() => onArchive(lead.id)}><Archive size={14} /></button>}

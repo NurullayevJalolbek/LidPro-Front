@@ -1,5 +1,6 @@
 "use client";
 
+import { CrmDatePicker } from "@/components/ui/crm-date-picker";
 import { useNetworkStatus } from "@/features/network/components/network-status-provider";
 import { RequiredMark } from "@/components/ui/required-mark";
 import { useId, type ReactNode } from "react";
@@ -24,6 +25,9 @@ export function TextField({ name, label, value, failure, type = "text", required
 }) {
   const id = useId();
   const error = fieldMessage(failure, name);
+  if (type === "date") {
+    return <CrmDatePicker name={name} label={label} defaultValue={value} required={required} error={error} />;
+  }
   return (
     <label className="min-w-0 text-sm font-medium" htmlFor={id}>
       {label}{required && <RequiredMark />}

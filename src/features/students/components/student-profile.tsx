@@ -14,7 +14,7 @@ import { Gender, Relationship, StudentStatus, genderLabels, relationshipLabels, 
 import { useSaveStudent, useStudent } from "../hooks/use-students";
 import type { StudentMutation } from "../schemas";
 import type { Options, Student } from "../types";
-import { StudentDateField, StudentPhoneField } from "./student-inputs";
+import { StudentPhoneField } from "./student-inputs";
 import { fullName, sections } from "./student-fields";
 
 export function StudentProfile({ center, options, mode, id, canDocuments, onClose }: {
@@ -95,7 +95,6 @@ function ProfileForm({ center, student, options, canDocuments, onClose }: {
                 const props = { name, label, value: current != null ? String(current) : null };
                 const error = fieldMessage(failure, name);
                 if (type === "tel") return <StudentPhoneField key={name} {...props} error={error} />;
-                if (type === "date") return <StudentDateField key={name} {...props} error={error} />;
                 return <TextField key={name} {...props} type={type} required={required} failure={failure} />;
               }
               const pairs = selects[name as keyof typeof selects];

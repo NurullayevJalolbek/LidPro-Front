@@ -50,32 +50,3 @@
   font-variant-numeric: tabular-nums;
   user-select: none;
 }
-
-.crm-student-date { position: relative; }
-.crm-student-date > input { color-scheme: inherit; }
-
-.crm-student-calendar-icon {
-  position: absolute;
-  inset-inline-end: .75rem;
-  top: 50%;
-  transform: translateY(-50%);
-  color: var(--crm-muted);
-  pointer-events: none;
-  display: none;
-}
-
-@supports selector(::-webkit-calendar-picker-indicator) {
-  .crm-student-calendar-icon { display: block; }
-  .crm-student-date > input { padding-inline-end: 2.5rem; }
-  .crm-student-date input::-webkit-calendar-picker-indicator {
-    position: absolute;
-    inset-inline-end: 0;
-    top: 0;
-    width: 2.5rem;
-    height: 100%;
-    margin: 0;
-    padding: 0;
-    opacity: 0;
-    cursor: pointer;
-  }
-}

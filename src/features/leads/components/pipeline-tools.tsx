@@ -1,5 +1,6 @@
 "use client";
 
+import { CrmCheckbox } from "@/features/management/components/selection-controls";
 import { useState, useRef, useEffect } from "react";
 import { Download, Check, ChevronLeft, ChevronRight } from "lucide-react";
 import type { StatusNotice } from "@/components/ui/status-toast";
@@ -61,7 +62,7 @@ export function StageEditor({ inboxUsers, options, stage, stages, busy, accept, 
         <p className="crm-muted">Instagram va Facebook lidlari shu yerga tushadi. Markaz egasi doim ko‘radi. Tanlangan xodimlar faqat o‘z filiallaridagi lidlarni CRM ruxsatlari doirasida ko‘radi.</p>
         <div className="grid max-h-52 gap-1 overflow-y-auto">
           {staff.map(person => <label key={person.id} className="flex cursor-pointer items-center gap-3 rounded-lg p-2">
-            <input type="checkbox" name="staff" value={person.id} defaultChecked={inboxUsers.includes(person.id)} />
+            <CrmCheckbox name="staff" value={person.id} defaultChecked={inboxUsers.includes(person.id)} />
             {person.name}
           </label>)}
           {!staff.length && <p className="crm-muted">Faol filialga biriktirilgan xodim yo‘q.</p>}
@@ -90,7 +91,7 @@ export function StageEditor({ inboxUsers, options, stage, stages, busy, accept, 
         </select>
       </label>}
       {!inbox && <label className="flex items-center gap-2 text-sm">
-        <input type="checkbox" checked={target} disabled={stage?.id === accept} onChange={e => setTarget(e.target.checked)} />
+        <CrmCheckbox checked={target} disabled={stage?.id === accept} onChange={e => setTarget(e.target.checked)} />
         Qabul qilingan va biriktirilgan lidlar shu voronkaga tushsin
       </label>}
       <div className="flex gap-2">

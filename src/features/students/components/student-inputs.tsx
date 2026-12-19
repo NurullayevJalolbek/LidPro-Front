@@ -1,6 +1,5 @@
 "use client";
 
-import { CalendarDays } from "lucide-react";
 import { useId, useState } from "react";
 
 const phonePrefix = "+998";
@@ -38,21 +37,6 @@ export function StudentPhoneField({ name, label, value, error }: FieldProps) {
         <input type="hidden" name={name} value={subscriber ? phonePrefix + subscriber : legacy && !replacement ? value ?? "" : ""} />
       </span>
       {legacy && !replacement && <span id={id + "-legacy"} className="crm-muted mt-1 block text-xs">Saqlangan raqam: {value}</span>}
-      {error && <span id={id + "-error"} className="crm-error-text mt-1 block text-xs">{error}</span>}
-    </label>
-  );
-}
-
-export function StudentDateField({ name, label, value, error }: FieldProps) {
-  const id = useId();
-  return (
-    <label className="min-w-0 text-sm font-medium" htmlFor={id}>
-      {label}
-      <span className="crm-student-input crm-student-date crm-input">
-        <input id={id} name={name} type="date" defaultValue={value ?? ""}
-          aria-invalid={Boolean(error)} aria-describedby={error ? id + "-error" : undefined} />
-        <CalendarDays size={18} className="crm-student-calendar-icon" aria-hidden="true" />
-      </span>
       {error && <span id={id + "-error"} className="crm-error-text mt-1 block text-xs">{error}</span>}
     </label>
   );

@@ -17,3 +17,22 @@ const crmNumericDate = new Intl.DateTimeFormat("en-GB", {
 export function formatDate(value: string, style: "medium" | "numeric" = "medium"): string {
   return (style === "numeric" ? crmNumericDate : crmDate).format(new Date(value));
 }
+
+export const months = [
+  "yanvar",
+  "fevral",
+  "mart",
+  "aprel",
+  "may",
+  "iyun",
+  "iyul",
+  "avgust",
+  "sentabr",
+  "oktabr",
+  "noyabr",
+  "dekabr",
+];
+export function dateLabel(day: string) {
+  const [year, month, n] = day.split("-");
+  return Number(n) + "-" + months[Number(month) - 1] + " " + year;
+}

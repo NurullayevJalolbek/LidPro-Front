@@ -576,7 +576,7 @@ details[open] > .crm-employee-picker svg { transform: rotate(180deg); }
   background: color-mix(in srgb, var(--crm-accent) 11%, var(--crm-background));
 }
 .crm-employee-option:has(input:checked):hover { background: var(--crm-hover); }
-.crm-checkbox { position: relative; display: inline-grid; flex: none; width: 1.125rem; height: 1.125rem; }
+.crm-checkbox { vertical-align: middle; position: relative; display: inline-grid; flex: none; width: 1.125rem; height: 1.125rem; }
 .crm-checkbox input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; }
 .crm-checkbox-mark {
   display: grid;
@@ -588,6 +588,8 @@ details[open] > .crm-employee-picker svg { transform: rotate(180deg); }
   pointer-events: none;
 }
 .crm-checkbox-mark svg { opacity: 0; }
+.crm-checkbox input:enabled:hover + .crm-checkbox-mark { border-color: var(--crm-accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--crm-accent) 12%, transparent); }
+.crm-checkbox input:disabled { cursor: not-allowed; }
 .crm-checkbox input:checked + .crm-checkbox-mark { background: var(--crm-accent-fill); border-color: var(--crm-accent-fill); }
 .crm-checkbox input:checked + .crm-checkbox-mark svg { opacity: 1; }
 .crm-checkbox input:focus-visible + .crm-checkbox-mark { outline: 2px solid var(--crm-accent); outline-offset: 2px; }

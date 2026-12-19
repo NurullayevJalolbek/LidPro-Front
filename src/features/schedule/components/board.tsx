@@ -1,10 +1,10 @@
 "use client";
 
+import { CrmDatePicker } from "@/components/ui/crm-date-picker";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   Building2,
-  CalendarDays,
   ChevronLeft,
   ChevronRight,
   DoorOpen,
@@ -241,18 +241,7 @@ export function Board({
       <div className="sb-panel">
         <div className="sb-actions sb-tools">
           <div className="sb-row">
-            <label className="sb-date">
-              <CalendarDays size={18} />
-              {dateLabel(day)}
-              <input
-                type="date"
-                aria-label="Sana"
-                value={day}
-                onChange={(e) => {
-                  if (e.target.value) setDay(e.target.value);
-                }}
-              />
-            </label>
+            <CrmDatePicker label="Sana" required heading={dateLabel(day)} value={day} onChange={setDay} />
             <div className="sb-weeks">
               <button aria-label="Oldingi hafta" onClick={() => setDay(shift(day, -7))}>
                 <ChevronLeft size={16} />

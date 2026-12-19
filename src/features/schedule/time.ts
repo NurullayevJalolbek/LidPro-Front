@@ -1,22 +1,5 @@
 export const days = ["Dush", "Sesh", "Chor", "Pay", "Jum", "Shan", "Yak"];
-const months = [
-  "yanvar",
-  "fevral",
-  "mart",
-  "aprel",
-  "may",
-  "iyun",
-  "iyul",
-  "avgust",
-  "sentabr",
-  "oktabr",
-  "noyabr",
-  "dekabr",
-];
-export function dateLabel(day: string) {
-  const [year, month, n] = day.split("-");
-  return Number(n) + "-" + months[Number(month) - 1] + " " + year;
-}
+export { dateLabel } from "@/lib/utils";
 export const shift = (date: string, n: number) =>
   new Date(Date.parse(date) + 86400000 * n).toISOString().slice(0, 10);
 export const weekday = (date: string) => (new Date(date).getUTCDay() + 6) % 7;

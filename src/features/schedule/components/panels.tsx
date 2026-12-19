@@ -1,9 +1,10 @@
+import { CrmDatePicker } from "@/components/ui/crm-date-picker";
 import Link from "next/link";
 import { useState } from "react";
 import { ArrowUpRight, Pencil, Plus, Search, Trash2 } from "lucide-react";
 import { routes } from "@/constants/routes";
 import { SidePanel } from "@/features/management/components/side-panel";
-import { CrmSelect } from "@/features/management/components/selection-controls";
+import { CrmCheckbox, CrmSelect } from "@/features/management/components/selection-controls";
 import { buttonClass, primaryButtonClass } from "@/features/management/components/styles";
 import { RequiredMark } from "@/components/ui/required-mark";
 import type { Command } from "../schemas";
@@ -266,10 +267,7 @@ export function LessonPanel({ data, edit, commit, close, busy, error, draft }: C
               ))}
             </CrmSelect>
           </label>
-          <label>
-            Sana <RequiredMark />
-            <input type="date" required value={day} onChange={(e) => setDay(e.target.value)} />
-          </label>
+          <CrmDatePicker label="Sana" required value={day} onChange={setDay} />
           <div className="grid grid-cols-2 gap-3">
             <label>
               Boshlanishi
@@ -303,7 +301,7 @@ export function LessonPanel({ data, edit, commit, close, busy, error, draft }: C
           </div>
           {!draft.id && (
             <label>
-              <input type="checkbox" checked={repeat} onChange={(e) => setRepeat(e.target.checked)} /> Haftalik
+              <CrmCheckbox checked={repeat} onChange={(e) => setRepeat(e.target.checked)} /> Haftalik
               takrorlash
             </label>
           )}
