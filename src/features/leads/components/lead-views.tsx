@@ -1,5 +1,6 @@
 "use client";
 
+import { useStageDrag } from "../hooks/use-stage-drag";
 import { useState, type CSSProperties } from "react";
 import { Archive, ChevronLeft, ChevronRight, GripVertical, Pencil, Plus, ArrowRight, Check, Inbox, Mail, Phone, UserRound } from "lucide-react";
 import { EmptyState } from "@/components/shared/empty-state";
@@ -25,7 +26,7 @@ export function LeadBoard({ onPage, canConfigure, busy, branches, accept, onConf
   const [dragging, setDragging] = useState<Lead | null>(null);
   const [destination, setDestination] = useState<string | null>(null);
 
-  const [moving, setMoving] = useState<string | null>(null);
+  const startDrag = useStageDrag(reorder, busy || !canConfigure);
   const [checked, setChecked] = useState<number[]>([]);
   const available = columns.find(c => c.stage === LeadStage.Inbox)?.leads.filter(l => !l.assignee_id) ?? [];
   const selected = available.filter(l => checked.includes(l.id));
@@ -47,39 +48,29 @@ export function LeadBoard({ onPage, canConfigure, busy, branches, accept, onConf
       const option = stages.find(s => s.id === stage);
       const label = option?.label ?? stage;
       const inbox = stage === LeadStage.Inbox;
-      const movable = canConfigure && !inbox && !busy;
       return <section key={stage} className="crm-lead-column" data-stage={stage}
         style={option?.color ? {"--stage-color": option.color} as CSSProperties : undefined}
         data-drop={destination === stage}
         onDragOver={(event) => {
-          if ((moving && movable && moving !== stage) || (canEdit && dragging && dragging.stage !== stage)) {
+          if ((canEdit && dragging && dragging.stage !== stage)) {
             event.preventDefault();
             setDestination(stage);
           }
         }}
         onDragLeave={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setDestination(null); }}
         onDrop={(event) => {
-          if (moving) {
-            event.preventDefault();
-            reorder(moving, stage);
-            setMoving(null);
-            setDestination(null);
-            return;
-          }
           if (!dragging || !canEdit || dragging.stage === stage) return;
           event.preventDefault(); onMove(dragging.id, stage); setDragging(null); setDestination(null);
         }}>
         <header>
-          {canConfigure && !inbox && <button type="button" className="crm-stage-grip" draggable={movable} disabled={busy}
+          {canConfigure && !inbox && <button type="button" className="crm-stage-grip" onPointerDown={startDrag} disabled={busy}
             title="Suring yoki chap va o‘ng tugmalarini bosing" aria-label={label + " — o‘rnini almashtirish"}
-            onDragStart={e => { e.dataTransfer.setData("text/plain", stage); e.dataTransfer.effectAllowed = "move"; setMoving(stage); }}
-            onDragEnd={() => { setMoving(null); setDestination(null); }}
             onKeyDown={e => {
               if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
               e.preventDefault();
               const dest = stages[stages.findIndex(s => s.id === stage) + (e.key === "ArrowLeft" ? -1 : 1)];
               if (dest) reorder(stage, dest.id);
-            }} onClick={() => onConfigure(option)}><GripVertical size={16} /></button>}
+            }}><GripVertical size={16} /></button>}
           <h3>{label}</h3><span>{total}</span>
           {canConfigure && <button type="button" disabled={busy || !option} aria-label={label + " — tahrirlash"}
             onClick={() => onConfigure(option)}><Pencil size={15} /></button>}

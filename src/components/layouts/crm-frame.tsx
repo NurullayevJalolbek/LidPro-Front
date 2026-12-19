@@ -1,11 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { createContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { CrmIcon } from "@/components/ui/crm-icon";
 
 import { ConnectionIndicator } from "@/features/network/components/connection-indicator";
 import { ChevronsRight } from "lucide-react";
 import { crmRailCookie, crmThemeCookie } from "@/constants/theme";
+
+export const HeaderSlot = createContext<HTMLDivElement | null>(null);
 
 export function CrmFrame({
   initialExpanded,
@@ -24,6 +26,7 @@ export function CrmFrame({
 }) {
   const [expanded, setExpanded] = useState(initialExpanded);
   const [theme, setTheme] = useState(initialTheme);
+  const [slot, setSlot] = useState<HTMLDivElement | null>(null);
   const header = useRef<HTMLElement>(null);
   const frame = useRef<HTMLDivElement>(null);
 
@@ -65,6 +68,7 @@ export function CrmFrame({
       <div className="min-w-0">
         <header ref={header} className="crm-header flex items-center justify-between gap-2">
           <h1 className="min-w-0 wrap-anywhere text-base font-bold tracking-tight sm:text-2xl">{title}</h1>
+          <div ref={setSlot} className="crm-header-slot mr-auto min-w-0 empty:hidden" />
           <div className="flex shrink-0 items-center gap-2 sm:gap-2.5">
             <ConnectionIndicator />
             <span className="crm-language items-center gap-2 rounded-xl px-3 text-xs font-semibold" title="O‘zbek tili">
@@ -86,7 +90,7 @@ export function CrmFrame({
             {account}
           </div>
         </header>
-        {children}
+        <HeaderSlot.Provider value={slot}>{children}</HeaderSlot.Provider>
       </div>
     </div>
   );

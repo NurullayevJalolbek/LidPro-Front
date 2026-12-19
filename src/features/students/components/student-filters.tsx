@@ -1,4 +1,6 @@
 "use client";
+
+import { LiveSearch } from "@/components/shared/live-search";
 import { useState } from "react";
 import { CrmIcon } from "@/components/ui/crm-icon";
 import { CrmSelect } from "@/features/management/components/selection-controls";
@@ -10,9 +12,14 @@ import type { Options } from "../types";
 
 export function StudentFilters({ filters, options, onChange }: { filters: Filters; options: Options; onChange: (value: Filters) => void }) {
   const [open, setOpen] = useState(false);
-  const count = Object.entries(filters).filter(([key, value]) => !["page", "per_page", "archived"].includes(key) && value != null && value !== "").length;
+  const count = Object.entries(filters).filter(([key, value]) => !["page", "per_page", "archived", "search"].includes(key) && value != null && value !== "").length;
   return (
     <>
+      <LiveSearch value={filters.search} maxLength={120} placeholder="F.I.Sh., telefon yoki ID" onSearch={search => {
+        const next: Filters = { ...filters, search };
+        if (!search) delete next.search;
+        onChange(next);
+      }} />
       <button className={buttonClass} type="button" aria-haspopup="dialog" onClick={() => setOpen(true)}>
         <CrmIcon name="filter" className="size-4" /> Filtr{count > 0 && <span className="crm-filter-count">{count}</span>}
       </button>
@@ -43,12 +50,8 @@ function FilterForm({ initial, options, onChange }: { initial: Filters; options:
       event.preventDefault();
       const data = Object.fromEntries([...new FormData(event.currentTarget)].filter(([, value]) => String(value).trim() !== ""));
       const parsed = filtersSchema.safeParse(data);
-      if (parsed.success) onChange(parsed.data);
+      if (parsed.success) onChange(initial.search ? { ...parsed.data, search: initial.search } : parsed.data);
     }}>
-      <label className="crm-filter-field">
-        Qidiruv
-        <input type="search" name="search" maxLength={120} defaultValue={initial.search} placeholder="F.I.Sh., telefon yoki ID" className="crm-input rounded-xl" autoFocus />
-      </label>
       {fields.map((field) => <label className="crm-filter-field" key={field.name}>
         {field.label}
         <CrmSelect name={field.name} disabled={field.disabled}

@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { Download } from "lucide-react";
+import { useState, useRef, useEffect } from "react";
+import { Download, Check, ChevronLeft, ChevronRight } from "lucide-react";
 import type { StatusNotice } from "@/components/ui/status-toast";
 import { SidePanel } from "@/features/management/components/side-panel";
 import { buttonClass, primaryButtonClass } from "@/features/management/components/styles";
@@ -17,20 +17,29 @@ export function pipelineStages(defaults: StageOption[], pipeline?: Pipeline): St
   }));
 }
 
-const palette = ["#6985ff", "#4387ca", "#efa737", "#29b884", "#8792ac", "#a978f7", "#e87097"];
+const palette = [
+  "#6985ff", "#4387ca", "#efa737", "#29b884", "#8792ac", "#a978f7", "#e87097", "#e15151",
+  "#f97316", "#facc15", "#84cc16", "#16a34a", "#0d9488", "#06b6d4", "#0284c7", "#2563eb",
+  "#4338ca", "#7c3aed", "#c026d3", "#db2777", "#be123c", "#92400e", "#64748b", "#334155",
+];
 
 export function StageEditor({ stage, stages, busy, accept, onSave, onClose }: {
   stage?: StageOption; stages: StageOption[]; busy: boolean; accept: string;
   onSave: (next: StageOption[], target: string) => void; onClose: () => void;
 }) {
   const [name, setName] = useState(stage?.label ?? "");
-  const [color, setColor] = useState(stage?.color ?? palette[Object.values<string>(LeadStage).indexOf(stage?.id ?? "")] ?? palette[5]);
+  const [color, setColor] = useState(stage?.color?.toLowerCase() ?? palette[Object.values<string>(LeadStage).indexOf(stage?.id ?? "")] ?? palette[5]);
+  const strip = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const current = strip.current?.querySelector<HTMLElement>('[aria-pressed="true"]');
+    current?.scrollIntoView({ block: "nearest", inline: "center" });
+  }, []);
   const [target, setTarget] = useState(stage?.id === accept);
   const inbox = stage?.id === LeadStage.Inbox;
   const duplicate = stages.some(s => s.id !== stage?.id && s.label.toLowerCase() === name.trim().toLowerCase());
 
   return <SidePanel title={stage ? "Voronkani tahrirlash" : "Yangi voronka"} onClose={onClose} preventClose={busy}>
-    <form className="grid gap-5" onSubmit={event => {
+    <form className="grid grid-cols-1 gap-5" onSubmit={event => {
       event.preventDefault();
       if (busy || duplicate || !name.trim()) return;
       const id = stage?.id ?? "s_" + Array.from(crypto.getRandomValues(new Uint8Array(8)), n => n.toString(16).padStart(2, "0")).join("");
@@ -44,11 +53,20 @@ export function StageEditor({ stage, stages, busy, accept, onSave, onClose }: {
           value={name} onChange={e => setName(e.target.value)} />
       </label>
       {duplicate && <p role="alert" className="crm-error-text">Bu nom allaqachon ishlatilgan.</p>}
-      <fieldset><legend className="mb-2 text-sm">Rang</legend>
-        <div className="flex flex-wrap items-center gap-3">
-          {palette.map(c => <button type="button" key={c} aria-label={c} aria-pressed={color === c} onClick={() => setColor(c)}
-            className="size-7 cursor-pointer rounded-full aria-pressed:outline-2 aria-pressed:outline-offset-2" style={{backgroundColor:c}} />)}
-          <input type="color" aria-label="Boshqa rang" value={color} onChange={e => setColor(e.target.value)} />
+      <fieldset className="min-w-0"><legend className="mb-2 text-sm">Rang</legend>
+        <div className="flex items-center gap-2">
+          <button type="button" aria-label="Oldingi ranglar" onClick={() => strip.current?.scrollBy({left:-200, behavior:"smooth"})}><ChevronLeft size={18} /></button>
+          <div ref={strip} className="flex min-w-0 gap-2 overflow-x-auto p-1">
+            {palette.map(c => <button type="button" key={c} aria-label={c} aria-pressed={color === c} onClick={() => setColor(c)}
+              className="grid size-8 shrink-0 cursor-pointer place-items-center rounded-full aria-pressed:outline-2 aria-pressed:outline-offset-2" style={{backgroundColor:c}}>
+              {color === c && <Check className="text-white drop-shadow-md" strokeWidth={3} size={19} />}
+            </button>)}
+          </div>
+          <button type="button" aria-label="Keyingi ranglar" onClick={() => strip.current?.scrollBy({left:200, behavior:"smooth"})}><ChevronRight size={18} /></button>
+          <label className="relative size-8 shrink-0">
+            <input className="size-full" type="color" aria-label="Boshqa rang" value={color} onChange={e => setColor(e.target.value)} />
+            {!palette.includes(color) && <Check className="pointer-events-none absolute inset-0 m-auto text-white drop-shadow-md" size={18} />}
+          </label>
         </div>
       </fieldset>
       {!inbox && <label className="crm-filter-field">Doska tartibi

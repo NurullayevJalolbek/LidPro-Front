@@ -1,5 +1,7 @@
 "use client";
 
+import { LiveSearch } from "@/components/shared/live-search";
+
 import { useState } from "react";
 import { CrmIcon } from "@/components/ui/crm-icon";
 import { SidePanel } from "./side-panel";
@@ -30,7 +32,7 @@ export function ListFilter({ value, onChange, placeholder, fields = [] }: {
   value: Filters; onChange: (value: Filters) => void; placeholder: string; fields?: Field[];
 }) {
   const [open, setOpen] = useState(false);
-  const count = Object.values(value).filter(Boolean).length;
+  const count = Object.entries(value).filter(([k,v]) => k !== "search" && v).length;
 
   function apply(filters: Filters) {
     onChange(filters);
@@ -39,6 +41,7 @@ export function ListFilter({ value, onChange, placeholder, fields = [] }: {
 
   return (
     <>
+      <LiveSearch value={value.search} placeholder={placeholder} onSearch={search => onChange({ ...value, search })} />
       <button className={buttonClass} type="button" aria-haspopup="dialog" onClick={() => setOpen(true)}>
         <CrmIcon name="filter" className="size-4" /> Filtr
         {count > 0 && <span className="crm-filter-count" aria-label={`${count} ta faol filtr`}>{count}</span>}
@@ -48,12 +51,8 @@ export function ListFilter({ value, onChange, placeholder, fields = [] }: {
           <form className="grid gap-5" method="get" onSubmit={(event) => {
             event.preventDefault();
             const values = new FormData(event.currentTarget);
-            apply(Object.fromEntries([...values].map(([key, value]) => [key, String(value).trim()])));
+            apply({ search: value.search ?? "", ...Object.fromEntries([...values].map(([key, item]) => [key, String(item).trim()])) });
           }}>
-            <label className="crm-filter-field">
-              Qidiruv
-              <input className="crm-input rounded-xl" name="search" type="search" placeholder={placeholder} defaultValue={value.search ?? ""} autoFocus />
-            </label>
             {fields.map((field) => (
               <label key={field.name} className="crm-filter-field">
                 {field.label}

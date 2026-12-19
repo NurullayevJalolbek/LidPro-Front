@@ -1,8 +1,12 @@
 "use client";
 
+import { LiveSearch } from "@/components/shared/live-search";
+
 import Link from "next/link";
-import { Archive, ArrowLeft, ChevronLeft, ChevronRight, Filter, LayoutGrid, List, Plus, RefreshCw, Search, Settings2 } from "lucide-react";
-import { useState, type FormEvent } from "react";
+import { Archive, ArrowLeft, ChevronLeft, ChevronRight, Filter, LayoutGrid, List, Plus, RefreshCw, Settings2 } from "lucide-react";
+import { createPortal } from "react-dom";
+import { HeaderSlot } from "@/components/layouts/crm-frame";
+import { useContext, useState, type FormEvent } from "react";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { StatusToast, type StatusNotice } from "@/components/ui/status-toast";
 import { CenterPermission } from "@/constants/enums";
@@ -28,7 +32,7 @@ export function LeadWorkspace({ center, permissions, initial, initialOptions, in
   center: number; permissions: CenterPermission[]; initial: Outcome<LeadResult>; initialOptions: Options; initialFilters: LeadFilters;
 }) {
   const [filters, setFilters] = useState(initialFilters);
-  const [search, setSearch] = useState("");
+  const slot = useContext(HeaderSlot);
   const [panel, setPanel] = useState<Panel | null>(null);
   const [archiveTarget, setArchiveTarget] = useState<number | null>(null);
   const [notice, setNotice] = useState<StatusNotice | null>(null);
@@ -43,7 +47,10 @@ export function LeadWorkspace({ center, permissions, initial, initialOptions, in
   const pipeline = options.pipelines.find(({ id }) => id === filters.pipeline_id);
   const stages = pipelineStages(options.stages, pipeline);
   const activeFilters = Boolean(filters.search || filters.source || filters.branch_id || filters.assignee_id || filters.stage);
-  const columns = result?.kind === "board" ? result.columns : null;
+  const pending = mutation.isPending ? mutation.variables : undefined;
+  const order = pending?.kind === "pipeline" && pending.id === pipeline?.id ? pending.input.layout?.order : undefined;
+  const columns = result?.kind !== "board" ? null : !order ? result.columns
+    : [...result.columns].sort((a, b) => order.indexOf(a.stage) - order.indexOf(b.stage));
   const list = result?.kind === "list" ? result.list : null;
   const isBusy = offline || mutation.isPending;
 
@@ -59,7 +66,6 @@ export function LeadWorkspace({ center, permissions, initial, initialOptions, in
   }
 
   function reset() {
-    setSearch("");
     update({ search: undefined, source: undefined, branch_id: undefined, assignee_id: undefined, stage: undefined });
   }
 
@@ -95,27 +101,22 @@ export function LeadWorkspace({ center, permissions, initial, initialOptions, in
   }
 
   return <>
+    {slot && createPortal(
+      <div className="crm-pipeline-group" role="group" aria-label="Savdo doskasi">
+        <CrmSelect aria-label="Savdo doskasi" value={filters.pipeline_id}
+          onChange={event => update({ pipeline_id: Number(event.target.value), stage: undefined })}>
+          {options.pipelines.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
+        </CrmSelect>
+        {canConfigure && <button type="button" disabled={isBusy} aria-label="Yangi savdo doskasi" title="Yangi savdo doskasi"
+          onClick={() => setPanel({kind:"pipeline"})}><Plus size={18} /></button>}
+      </div>, slot)}
     <section className="crm-panel crm-lead-toolbar" aria-label="Lidlar boshqaruvi">
       <div className="crm-lead-toolbar-main">
-        <label className="crm-filter-field"><span>Savdo doskasi</span>
-          <CrmSelect value={filters.pipeline_id} onChange={(event) => update({ pipeline_id: Number(event.target.value), stage: undefined })}>
-            {options.pipelines.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
-          </CrmSelect>
-        </label>
-        {canConfigure && <button type="button" className={buttonClass} disabled={isBusy} aria-label="Yangi savdo doskasi" title="Yangi savdo doskasi" onClick={() => setPanel({kind:"pipeline"})}><Plus size={16} /></button>}
-        <form className="crm-lead-search" onSubmit={(event) => { event.preventDefault(); update({ search: search.trim() || undefined }); }}>
-          <label className="crm-filter-field">
-            <span>Qidirish</span>
-            <span className="crm-lead-search-box crm-input">
-              <Search size={17} aria-hidden />
-              <input type="search" maxLength={180} value={search} onChange={(event) => {
-                setSearch(event.target.value);
-                if (event.target.value === "" && filters.search) update({ search: undefined });
-              }} placeholder="Ism, telefon, email yoki ID" />
-            </span>
-          </label>
-          <button type="submit" className={buttonClass}>Qidirish</button>
-        </form>
+        <button type="button" className={buttonClass} onClick={() => setPanel({ kind: "filter" })}>
+          <Filter size={16} aria-hidden /> Filtr {activeFilters && <span className="crm-lead-active-dot" aria-label="Faol" />}
+        </button>
+        <LiveSearch className="flex-1" value={filters.search} maxLength={180} placeholder="Ism, telefon, email yoki ID"
+          onSearch={search => update({ search: search || undefined })} />
       </div>
       <div className="crm-lead-toolbar-actions">
         <div className="crm-lead-toggle" role="group" aria-label="Ko‘rinish">
@@ -124,9 +125,6 @@ export function LeadWorkspace({ center, permissions, initial, initialOptions, in
           <button type="button" aria-pressed={filters.view === "list"} title="Jadval" aria-label="Jadval"
             onClick={() => update({ view: "list" })}><List size={17} aria-hidden /></button>
         </div>
-        <button type="button" className={buttonClass} onClick={() => setPanel({ kind: "filter" })}>
-          <Filter size={16} aria-hidden /> Filtr {activeFilters && <span className="crm-lead-active-dot" aria-label="Faol" />}
-        </button>
         <ExportLeads center={center} filters={filters} stages={stages} disabled={isBusy || !result} onError={setNotice} />
         <button type="button" className={buttonClass} title="Yangilash" aria-label="Ro‘yxatni yangilash" disabled={query.isFetching || offline} onClick={() => { void optionsQuery.refetch(); void query.refetch(); }}>
           <RefreshCw size={17} aria-hidden />
