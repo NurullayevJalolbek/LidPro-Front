@@ -17,11 +17,12 @@ import { LeadSource, LeadStage, sourceLabels } from "../enums";
 import { useLeadMutation, useLeadOptions, useLeadResults } from "../hooks/use-leads";
 import type { LeadAction, LeadFilters } from "../schemas";
 import type { LeadDetails, LeadResult, Options, StageOption } from "../types";
-import { LeadEditor, LeadProfile } from "./lead-dialogs";
+import { StageEditor, pipelineStages, ExportLeads } from "./pipeline-tools";
+import { LeadEditor, LeadProfile, PipelineEditor } from "./lead-dialogs";
 import { LeadBoard, LeadTable } from "./lead-views";
 
-type Panel = { kind: "filter" }
-  | { kind: "profile"; id: number } | { kind: "editor"; record?: LeadDetails };
+type Panel = { kind: "stage"; stage?: StageOption } | { kind: "pipeline" } | { kind: "filter" }
+  | { kind: "profile"; id: number } | { kind: "editor"; stage?: string; record?: LeadDetails };
 
 export function LeadWorkspace({ center, permissions, initial, initialOptions, initialFilters }: {
   center: number; permissions: CenterPermission[]; initial: Outcome<LeadResult>; initialOptions: Options; initialFilters: LeadFilters;
@@ -40,19 +41,36 @@ export function LeadWorkspace({ center, permissions, initial, initialOptions, in
   const canConfigure = permissions.includes(CenterPermission.ManageLeadSettings);
   const result = query.data?.ok ? query.data.data : null;
   const pipeline = options.pipelines.find(({ id }) => id === filters.pipeline_id);
-  const stages = options.stages.map(({ id, label }) => ({ id, label: pipeline?.stage_labels?.[id] || label }));
+  const stages = pipelineStages(options.stages, pipeline);
   const activeFilters = Boolean(filters.search || filters.source || filters.branch_id || filters.assignee_id || filters.stage);
   const columns = result?.kind === "board" ? result.columns : null;
   const list = result?.kind === "list" ? result.list : null;
   const isBusy = offline || mutation.isPending;
 
   function update(next: Partial<LeadFilters>) {
-    setFilters((previous) => ({ ...previous, page: 1, ...next }));
+    setFilters((previous) => ({ ...previous, column_pages: undefined, page: 1, ...next }));
+  }
+
+  function scrollBoard(direction: number) {
+    const board = document.getElementById("crm-lead-board");
+    if (!board) return;
+    board.scrollBy({ left: direction * board.clientWidth * 0.85,
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
   }
 
   function reset() {
     setSearch("");
     update({ search: undefined, source: undefined, branch_id: undefined, assignee_id: undefined, stage: undefined });
+  }
+
+  function saveStages(next: StageOption[], accept = pipeline?.layout?.accept ?? LeadStage.Contact) {
+    if (!pipeline || !canConfigure) return;
+    run({ kind: "pipeline", id: pipeline.id, input: {
+      name: pipeline.name,
+      stage_labels: Object.fromEntries(next.map(s => [s.id, s.label])),
+      layout: { order: next.map(s => s.id), accept,
+        colors: Object.fromEntries(next.flatMap(s => s.color ? [[s.id, s.color]] : [])) },
+    } });
   }
 
   function run(action: LeadAction) {
@@ -64,7 +82,9 @@ export function LeadWorkspace({ center, permissions, initial, initialOptions, in
           setNotice({ tone: "error", title: "Amal bajarilmadi", message: Object.values(outcome.errors ?? {}).flat()[0] ?? outcome.message });
           return;
         }
-        setNotice({ tone: "success", title: action.kind === "accept" ? "Lid qabul qilindi"
+        if (action.kind === "pipeline") setPanel(null);
+        setNotice({ tone: "success", title: action.kind === "assign" ? "Lidlar biriktirildi"
+          : action.kind === "pipeline" ? "Voronkalar saqlandi" : action.kind === "accept" ? "Lid qabul qilindi"
           : action.kind === "archive" ? "Lid arxivlandi" : action.kind === "restore" ? "Lid qaytarildi" : "Bosqich yangilandi", message: "" });
         if (list && list.meta.current_page > 1 && list.data.length === 1 && action.kind !== "accept") {
           update({ page: list.meta.current_page - 1 });
@@ -82,6 +102,7 @@ export function LeadWorkspace({ center, permissions, initial, initialOptions, in
             {options.pipelines.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
           </CrmSelect>
         </label>
+        {canConfigure && <button type="button" className={buttonClass} disabled={isBusy} aria-label="Yangi savdo doskasi" title="Yangi savdo doskasi" onClick={() => setPanel({kind:"pipeline"})}><Plus size={16} /></button>}
         <form className="crm-lead-search" onSubmit={(event) => { event.preventDefault(); update({ search: search.trim() || undefined }); }}>
           <label className="crm-filter-field">
             <span>Qidirish</span>
@@ -106,7 +127,8 @@ export function LeadWorkspace({ center, permissions, initial, initialOptions, in
         <button type="button" className={buttonClass} onClick={() => setPanel({ kind: "filter" })}>
           <Filter size={16} aria-hidden /> Filtr {activeFilters && <span className="crm-lead-active-dot" aria-label="Faol" />}
         </button>
-        <button type="button" className={buttonClass} title="Yangilash" aria-label="Ro‘yxatni yangilash" disabled={query.isFetching || offline} onClick={() => void query.refetch()}>
+        <ExportLeads center={center} filters={filters} stages={stages} disabled={isBusy || !result} onError={setNotice} />
+        <button type="button" className={buttonClass} title="Yangilash" aria-label="Ro‘yxatni yangilash" disabled={query.isFetching || offline} onClick={() => { void optionsQuery.refetch(); void query.refetch(); }}>
           <RefreshCw size={17} aria-hidden />
         </button>
         <button type="button" className={buttonClass} onClick={() => update(filters.archived
@@ -120,12 +142,26 @@ export function LeadWorkspace({ center, permissions, initial, initialOptions, in
     </section>
     {columns && <header className="crm-lead-summary">
       <div><h2>{pipeline?.name ?? "Savdo doskasi"}</h2><p>{columns.reduce((total, item) => total + item.total, 0)} ta lid</p></div>
-
+      <div className="flex gap-2">
+        <button type="button" className="crm-employee-icon" aria-controls="crm-lead-board" aria-label="Chapga surish" onClick={() => scrollBoard(-1)}><ChevronLeft size={18} /></button>
+        <button type="button" className="crm-employee-icon" aria-controls="crm-lead-board" aria-label="O‘ngga surish" onClick={() => scrollBoard(1)}><ChevronRight size={18} /></button>
+      </div>
     </header>}
     {query.isPending && <p role="status" className="crm-muted py-4">Lidlar yuklanmoqda…</p>}
     {query.data?.ok === false && <FailureNotice failure={query.data} />}
     {query.isError && <p className="crm-error-text" role="alert">Lidlar yuklanmadi.</p>}
-    {columns && <LeadBoard columns={columns} stages={stages} canEdit={canManage && !isBusy}
+    {panel?.kind === "pipeline" && <PipelineEditor center={center} stages={options.stages} onClose={() => setPanel(null)}
+      onSaved={() => { setPanel(null); setNotice({tone:"success",title:"Doska yaratildi",message:""}); }} />}
+    {panel?.kind === "stage" && <StageEditor stage={panel.stage} stages={stages} busy={isBusy} accept={pipeline?.layout?.accept ?? LeadStage.Contact}
+      onSave={saveStages} onClose={() => setPanel(null)} />}
+    {columns && <LeadBoard key={filters.pipeline_id} canConfigure={canConfigure} busy={isBusy} branches={options.branches}
+      accept={pipeline?.layout?.accept ?? LeadStage.Contact}
+      onConfigure={(stage) => setPanel({kind:"stage", stage})} onReorder={saveStages}
+      onAdd={options.branches.some(b => b.is_active) ? stage => setPanel({kind:"editor", stage}) : undefined}
+      onPage={(stage, page) => update({column_pages:{...filters.column_pages, [stage]:page}})}
+      onArchive={setArchiveTarget}
+      onAssign={(ids, assignee_id) => run({kind:"assign",input:{ids, assignee_id, pipeline_id:filters.pipeline_id}})}
+      columns={columns} stages={stages} canEdit={canManage && !isBusy}
       onOpen={(id) => setPanel({ kind: "profile", id })}
       onAccept={(id) => run({ kind: "accept", id })} onMove={(id, stage) => run({ kind: "move", id, stage })}
       onStage={(stage) => update({ stage, view: "list" })} />}
@@ -155,7 +191,7 @@ export function LeadWorkspace({ center, permissions, initial, initialOptions, in
     </section>}
     {panel?.kind === "filter" && <LeadFiltersPanel initial={filters} options={options} stages={stages} onClose={() => setPanel(null)}
       onApply={(next) => { update(next); setPanel(null); }} onClear={() => { reset(); setPanel(null); }} />}
-    {panel?.kind === "editor" && <LeadEditor center={center} pipeline={filters.pipeline_id} stage={filters.stage ?? LeadStage.Inbox}
+    {panel?.kind === "editor" && <LeadEditor center={center} pipeline={filters.pipeline_id} stage={panel.stage ?? filters.stage ?? LeadStage.Inbox}
       stages={stages} options={options} record={panel.record} onClose={() => setPanel(null)}
       onSaved={() => { setPanel(null); setNotice({ tone: "success", title: "Lid saqlandi", message: "" }); }} />}
     {panel?.kind === "profile" && <LeadProfile center={center} lead={panel.id} canManage={canManage && !isBusy} stages={stages}
@@ -178,7 +214,7 @@ function LeadFiltersPanel({ initial, options, stages, onClose, onApply, onClear 
     event.preventDefault();
     const form = new FormData(event.currentTarget);
     onApply({ source: (value(form, "source") || undefined) as LeadSource | undefined,
-      stage: (value(form, "stage") || undefined) as LeadStage | undefined,
+      stage: (value(form, "stage") || undefined) as string | undefined,
       branch_id: Number(value(form, "branch_id")) || undefined, assignee_id: Number(value(form, "assignee_id")) || undefined });
   }
   return <SidePanel title="Lidlar filtri" onClose={onClose}>

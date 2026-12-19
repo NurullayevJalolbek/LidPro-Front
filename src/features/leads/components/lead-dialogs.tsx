@@ -63,7 +63,7 @@ export function LeadProfile({ center, lead, canManage, stages, onEdit, onClose, 
 }
 
 export function LeadEditor({ center, pipeline, stage, options, stages, record, onClose, onSaved }: {
-  center: number; pipeline: number; stage: LeadStage; options: Options; stages: StageOption[];
+  center: number; pipeline: number; stage: string; options: Options; stages: StageOption[];
   record?: LeadDetails; onClose: () => void; onSaved: () => void;
 }) {
   const [branchId, setBranchId] = useState(record?.branch_id ?? 0);
@@ -77,7 +77,7 @@ export function LeadEditor({ center, pipeline, stage, options, stages, record, o
     const form = new FormData(event.currentTarget);
     const read = (name: string) => value(form, name).trim() || null;
     mutation.mutate({ kind: "save", id: record?.id, input: {
-      pipeline_id: pipeline, branch_id: branchId, assignee_id: assignee || null, stage: value(form, "stage") as LeadStage,
+      pipeline_id: pipeline, branch_id: branchId, assignee_id: assignee || null, stage: value(form, "stage"),
       name: read("name"), phone: read("phone"), email: read("email"), note: read("note"),
     } }, { onSuccess(outcome) { if (outcome.ok) onSaved(); } });
   }

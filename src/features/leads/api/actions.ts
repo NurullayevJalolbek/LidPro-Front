@@ -39,6 +39,7 @@ export async function applyLeadAction(center: number, action: LeadAction): Promi
     case "save": return managementRequest(data.id ? base + "/" + data.id : base, data.id ? "PUT" : "POST", data.input);
     case "pipeline": return managementRequest(base + "/pipelines" + (data.id ? "/" + data.id : ""), data.id ? "PUT" : "POST", data.input);
     case "move": return managementRequest(base + "/" + data.id + "/stage", "PATCH", { stage: data.stage });
+    case "assign": return managementRequest(base + "/assign", "POST", data.input);
     case "accept":
     case "archive":
     case "restore": return managementRequest(base + "/" + data.id + "/" + data.kind, "POST");

@@ -3,6 +3,7 @@ import "server-only";
 import { getSessionToken } from "@/features/auth/api/session";
 import { managementRequest } from "@/features/management/api/client";
 import type { Outcome } from "@/features/management/types";
+import { formatDateTime } from "@/lib/utils";
 import { ApiError, apiRequest } from "@/lib/api-client";
 import type { LeadFilters } from "../schemas";
 import type { Column, LeadDetails, LeadList, LeadResult, MetaSettings, Options } from "../types";
@@ -19,6 +20,12 @@ export async function leadResults(center: number, filters: LeadFilters): Promise
   if (!token) return { ok: false, status: 401, message: "Qayta tizimga kiring." };
   const query = new URLSearchParams();
   for (const [key, value] of Object.entries(filters)) {
+    if (key === "column_pages") {
+      for (const [stage, page] of Object.entries(filters.column_pages ?? {})) {
+        query.set("column_pages[" + stage + "]", String(page));
+      }
+      continue;
+    }
     if (value !== undefined && value !== "") query.set(key, String(value));
   }
   const path = leadPath(center) + "?" + query.toString();
@@ -27,7 +34,11 @@ export async function leadResults(center: number, filters: LeadFilters): Promise
       return { ok: true, data: { kind: "list", list: await apiRequest<LeadList>(path, { token }) } };
     }
     const board = await apiRequest<{ data: Column[] }>(path, { token });
-    return { ok: true, data: { kind: "board", columns: board.data } };
+    // Keep the initial HTML and hydration identical across different ICU locales.
+    const columns = board.data.map(column => ({
+      ...column, leads: column.leads.map(lead => ({ ...lead, received_label: formatDateTime(lead.received_at) })),
+    }));
+    return { ok: true, data: { kind: "board", columns } };
   } catch (error) {
     return { ok: false, status: error instanceof ApiError ? error.status : 503, message: "Lidlar ro‘yxatini yuklab bo‘lmadi." };
   }

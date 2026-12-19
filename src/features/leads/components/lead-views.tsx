@@ -1,12 +1,12 @@
 "use client";
 
-import { useState } from "react";
-import { ArrowRight, Check, Inbox, Mail, Phone, UserRound } from "lucide-react";
+import { useState, type CSSProperties } from "react";
+import { Archive, ChevronLeft, ChevronRight, GripVertical, Pencil, Plus, ArrowRight, Check, Inbox, Mail, Phone, UserRound } from "lucide-react";
 import { EmptyState } from "@/components/shared/empty-state";
 import { RecordAction } from "@/features/management/components/record-action";
 import { formatDateTime } from "@/lib/utils";
 import { LeadStage, sourceLabels } from "../enums";
-import type { Column, Lead, LeadList, StageOption } from "../types";
+import type { Branch, Column, Lead, LeadList, StageOption } from "../types";
 
 export const leadName = (lead: Lead) => lead.name || lead.phone || lead.email || "Nomsiz lid";
 
@@ -14,31 +14,103 @@ export function LeadSourceBadge({ lead }: { lead: Lead }) {
   return <span className="crm-lead-source" data-source={lead.source}>{sourceLabels[lead.source]}</span>;
 }
 
-export function LeadBoard({ columns, stages, canEdit, onOpen, onAccept, onMove, onStage }: {
+export function LeadBoard({ onPage, canConfigure, busy, branches, accept, onConfigure, onReorder, onAdd, onAssign, onArchive, columns, stages, canEdit, onOpen, onAccept, onMove, onStage }: {
+  onPage: (stage: string, page: number) => void;
+  canConfigure: boolean; busy: boolean; branches: Branch[]; accept: string;
+  onConfigure: (stage?: StageOption) => void; onReorder: (stages: StageOption[]) => void;
+  onAdd?: (stage: string) => void; onAssign: (ids: number[], assignee: number) => void; onArchive: (id: number) => void;
   columns: Column[]; stages: StageOption[]; canEdit: boolean; onOpen: (id: number) => void;
-  onAccept: (id: number) => void; onMove: (id: number, stage: LeadStage) => void; onStage: (stage: LeadStage) => void;
+  onAccept: (id: number) => void; onMove: (id: number, stage: string) => void; onStage: (stage: string) => void;
 }) {
   const [dragging, setDragging] = useState<Lead | null>(null);
-  const [destination, setDestination] = useState<LeadStage | null>(null);
+  const [destination, setDestination] = useState<string | null>(null);
 
-  return <div className="crm-lead-board" role="region" aria-label="Savdo bosqichlari" tabIndex={0}>
-    {columns.map(({ stage, total, leads }) => (
-      <section key={stage} className="crm-lead-column" data-stage={stage}
-        data-drop={Boolean(dragging && destination === stage && dragging.stage !== stage)}
-        onDragOver={(event) => { if (canEdit && dragging && dragging.stage !== stage) { event.preventDefault(); setDestination(stage); } }}
+  const [moving, setMoving] = useState<string | null>(null);
+  const [checked, setChecked] = useState<number[]>([]);
+  const available = columns.find(c => c.stage === LeadStage.Inbox)?.leads.filter(l => !l.assignee_id) ?? [];
+  const selected = available.filter(l => checked.includes(l.id));
+  const teams = branches.filter(b => b.is_active && selected.some(l => l.branch_id === b.id));
+  const people = teams[0]?.assignees.filter(person => teams.every(b => b.assignees.some(a => a.id === person.id))) ?? [];
+  const target = stages.find(s => s.id === accept)?.label;
+
+  function reorder(from: string, to: string) {
+    const next = [...stages];
+    const start = next.findIndex(s => s.id === from);
+    const end = next.findIndex(s => s.id === to);
+    if (!canConfigure || busy || start < 1 || end < 1 || start === end) return;
+    next.splice(end, 0, next.splice(start, 1)[0]);
+    onReorder(next);
+  }
+
+  return <div id="crm-lead-board" className="crm-lead-board" role="region" aria-label="Savdo bosqichlari" tabIndex={0}>
+    {columns.map(({ stage, total, leads, page, last_page }) => {
+      const option = stages.find(s => s.id === stage);
+      const label = option?.label ?? stage;
+      const inbox = stage === LeadStage.Inbox;
+      const movable = canConfigure && !inbox && !busy;
+      return <section key={stage} className="crm-lead-column" data-stage={stage}
+        style={option?.color ? {"--stage-color": option.color} as CSSProperties : undefined}
+        data-drop={destination === stage}
+        onDragOver={(event) => {
+          if ((moving && movable && moving !== stage) || (canEdit && dragging && dragging.stage !== stage)) {
+            event.preventDefault();
+            setDestination(stage);
+          }
+        }}
         onDragLeave={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setDestination(null); }}
         onDrop={(event) => {
+          if (moving) {
+            event.preventDefault();
+            reorder(moving, stage);
+            setMoving(null);
+            setDestination(null);
+            return;
+          }
           if (!dragging || !canEdit || dragging.stage === stage) return;
           event.preventDefault(); onMove(dragging.id, stage); setDragging(null); setDestination(null);
         }}>
-        <header><h3>{stages.find(({ id }) => id === stage)?.label ?? stage}</h3><span>{total}</span></header>
-        <div className="crm-lead-column-body">
+        <header>
+          {canConfigure && !inbox && <button type="button" className="crm-stage-grip" draggable={movable} disabled={busy}
+            title="Suring yoki chap va o‘ng tugmalarini bosing" aria-label={label + " — o‘rnini almashtirish"}
+            onDragStart={e => { e.dataTransfer.setData("text/plain", stage); e.dataTransfer.effectAllowed = "move"; setMoving(stage); }}
+            onDragEnd={() => { setMoving(null); setDestination(null); }}
+            onKeyDown={e => {
+              if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+              e.preventDefault();
+              const dest = stages[stages.findIndex(s => s.id === stage) + (e.key === "ArrowLeft" ? -1 : 1)];
+              if (dest) reorder(stage, dest.id);
+            }} onClick={() => onConfigure(option)}><GripVertical size={16} /></button>}
+          <h3>{label}</h3><span>{total}</span>
+          {canConfigure && <button type="button" disabled={busy || !option} aria-label={label + " — tahrirlash"}
+            onClick={() => onConfigure(option)}><Pencil size={15} /></button>}
+        </header>
+        {canEdit && onAdd && <button type="button" className="crm-stage-add" onClick={() => onAdd(stage)}><Plus size={16} /> Lid qo‘shish</button>}
+        {inbox && canEdit && available.length > 0 && <form className="crm-inbox-team" onSubmit={e => {
+          e.preventDefault();
+          const person = Number(new FormData(e.currentTarget).get("person"));
+          if (selected.length && people.some(p => p.id === person)) onAssign(selected.map(l => l.id), person);
+        }}>
+          <label><input type="checkbox" checked={selected.length === available.length}
+            onChange={e => setChecked(e.target.checked ? available.map(l => l.id) : [])} /> Sahifadagilarni tanlash</label>
+          <p>Qabul qilingach → {target}</p>
+          {selected.length > 0 && <>
+            <select name="person" className="crm-input rounded-lg p-2" aria-label="Mas’ul xodim" required defaultValue="">
+              <option value="">{people.length ? "Mas’ulni tanlang" : "Umumiy mas’ul topilmadi"}</option>
+              {people.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
+            </select>
+            <button className="crm-lead-accept" disabled={!people.length}>Biriktirish ({selected.length})</button>
+          </>}
+        </form>}
+        <div key={page} className="crm-lead-column-body">
           {leads.length ? leads.map((lead) => (
             <article key={lead.id} className="crm-lead-card" draggable={canEdit} onDragStart={(event) => {
               event.dataTransfer.setData("text/plain", String(lead.id)); event.dataTransfer.effectAllowed = "move"; setDragging(lead);
             }} onDragEnd={() => { setDragging(null); setDestination(null); }}>
               <div className="flex items-start justify-between gap-2">
+                {canEdit && inbox && !lead.assignee_id && <input type="checkbox" aria-label={leadName(lead) + " — tanlash"}
+                  checked={checked.includes(lead.id)} onChange={e => setChecked(e.target.checked ? [...checked, lead.id] : checked.filter(id => id !== lead.id))} />}
                 <LeadSourceBadge lead={lead} /><span className="crm-muted text-xs">#{lead.id}</span>
+                {canEdit && <button type="button" title="Arxivlash" aria-label={leadName(lead) + " — arxivlash"} onClick={() => onArchive(lead.id)}><Archive size={14} /></button>}
               </div>
               <button type="button" className="crm-lead-name" onClick={() => onOpen(lead.id)}>{leadName(lead)}</button>
               <div className="crm-lead-contact">
@@ -47,7 +119,7 @@ export function LeadBoard({ columns, stages, canEdit, onOpen, onAccept, onMove, 
                 <span><UserRound size={13} aria-hidden />{lead.assignee_name || "Biriktirilmagan"}</span>
               </div>
               <footer>
-                <time dateTime={lead.received_at}>{formatDateTime(lead.received_at)}</time>
+                <time dateTime={lead.received_at}>{lead.received_label}</time>
                 {canEdit && stage === LeadStage.Inbox && !lead.assignee_id &&
                   <button type="button" className="crm-lead-accept" aria-label={leadName(lead) + " — qabul qilish"} onClick={() => onAccept(lead.id)}><Check size={14} aria-hidden /> Qabul qilish</button>}
               </footer>
@@ -55,8 +127,15 @@ export function LeadBoard({ columns, stages, canEdit, onOpen, onAccept, onMove, 
           )) : <div className="crm-lead-column-empty"><Inbox size={21} aria-hidden /> Bu bosqichda lid yo‘q</div>}
           {total > leads.length && <button type="button" className="crm-lead-more" onClick={() => onStage(stage)}>Barcha {total} ta lid <ArrowRight size={14} aria-hidden /></button>}
         </div>
-      </section>
-    ))}
+        {last_page > 1 && <footer className="flex items-center justify-between px-3 py-2 text-sm">
+          <button type="button" aria-label={label + " — oldingi sahifa"} disabled={busy || page <= 1} onClick={() => onPage(stage, page - 1)}><ChevronLeft size={18} /></button>
+          {page} / {last_page}
+          <button type="button" aria-label={label + " — keyingi sahifa"} disabled={busy || page >= last_page} onClick={() => onPage(stage, page + 1)}><ChevronRight size={18} /></button>
+        </footer>}
+      </section>;
+    })}
+    {canConfigure && <button type="button" className="crm-stage-new" disabled={busy || stages.length >= 50}
+      onClick={() => onConfigure()}><Plus size={21} />{stages.length >= 50 ? "50 ta voronka mavjud" : "Yangi voronka"}</button>}
   </div>;
 }
 

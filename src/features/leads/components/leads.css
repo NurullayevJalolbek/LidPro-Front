@@ -75,3 +75,24 @@
   .crm-lead-toolbar-main { flex-direction: column; align-items: stretch; }
   .crm-lead-toolbar-main > label { flex: auto; }
 }
+
+.crm-lead-board { grid-auto-columns: min(285px, 94%); scrollbar-width: auto; }
+.crm-lead-column { border-top: 3px solid var(--stage-color); }
+.crm-lead-column > header h3 { flex: 1; }
+.crm-lead-column > header button, .crm-lead-card button[title] {
+  color: var(--crm-muted); cursor: pointer; padding: .25rem; border-radius: .4rem;
+}
+.crm-lead-column > header button:hover, .crm-lead-card button[title]:hover {
+  background: var(--crm-hover); color: var(--crm-text);
+}
+.crm-lead-column > header .crm-stage-grip { cursor: grab; }
+.crm-stage-add, .crm-stage-new {
+  display: flex; align-items: center; justify-content: center; gap: .4rem; color: var(--crm-accent);
+  font-size: .85rem; font-weight: 600; width: 100%; cursor: pointer; padding: .7rem;
+}
+.crm-stage-new { min-height: 9rem; border: 1px dashed var(--crm-accent); border-radius: 1rem; background: var(--crm-surface); }
+.crm-stage-add:hover, .crm-stage-new:hover { background: var(--crm-hover); }
+.crm-inbox-team { display: grid; gap: .5rem; font-size: .8rem; padding: .7rem; border-block: 1px solid var(--crm-border); }
+.crm-inbox-team p { color: var(--crm-muted); overflow-wrap: anywhere; }
+.crm-inbox-team select { width: 100%; min-width: 0; }
+.crm-lead-column-body { max-height: max(45dvh, 22rem); overflow-y: auto; scrollbar-width: thin; }

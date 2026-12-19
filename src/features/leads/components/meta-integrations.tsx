@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { Activity, ArrowUpRight, Check, Clipboard, Link2, Pencil, Plus, RefreshCw, Unplug, Webhook } from "lucide-react";
+import { pipelineStages } from "./pipeline-tools";
 import { useState, type FormEvent } from "react";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { RequiredMark } from "@/components/ui/required-mark";
@@ -134,7 +135,7 @@ export function MetaIntegrations({ center, initial }: { center: number; initial:
               <div className="min-w-0">
                 <h3 className="font-semibold">{pipeline.name}</h3>
                 <p className="crm-muted mt-1 break-words text-xs">
-                  {data.stages.map(({ id, label }) => pipeline.stage_labels?.[id] || label).join(" · ")}
+                  {pipelineStages(data.stages, pipeline).map(({ label }) => label).join(" · ")}
                 </p>
               </div>
               <button type="button" className={buttonClass} aria-label={pipeline.name + " — doskani sozlash"}
