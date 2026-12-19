@@ -534,6 +534,29 @@
     .crm-logo span { display: block; margin-left: 9px; }
     .crm-nav li { width: 100%; }
     .crm-nav-icon { height: 48px; padding-left: 26px; }
+
+    .crm-frame .crm-nav-icon:is([aria-current="page"], [data-section-active]) {
+        position: relative;
+        isolation: isolate;
+        background: transparent;
+        box-shadow: none;
+    }
+
+    .crm-nav-icon:is([aria-current="page"], [data-section-active])::before {
+        content: "";
+        position: absolute;
+        z-index: -1;
+        inset: 1px calc(50% - 22px);
+        border-radius: 12px;
+        background: var(--crm-accent-fill);
+        box-shadow: 0 3px 8px #3553e626;
+        transition: inset var(--rail-motion);
+    }
+
+    [data-expanded="true"] .crm-nav-icon:is([aria-current="page"], [data-section-active])::before {
+        inset: 0;
+    }
+
     .crm-nav-icon svg { flex: none; width: 25px; height: 25px; }
     .crm-nav-icon::after { content: attr(aria-label); margin-left: 9px; }
     .crm-logo span, .crm-nav-icon::after { opacity: 0; }
@@ -567,5 +590,5 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .crm-frame, .crm-rail *, .crm-nav-icon::after { transition: none !important; }
+    .crm-frame, .crm-rail *, .crm-nav-icon::before, .crm-nav-icon::after { transition: none !important; }
 }
